@@ -7240,6 +7240,15 @@
       "always": "Always",
       "conditional": "Conditional",
       "at_state": "At states"
+    },
+    "pipeline": {
+      "title": "{{type}} pipeline",
+      "subtitle": "{{count}} records across every stage",
+      "total": "Total",
+      "empty": "Nothing here",
+      "showing": "Showing {{shown}} of {{total}}",
+      "unknownType": "There is no record type called {{typeKey}}.",
+      "totalsFailed": "Stage totals could not be loaded, so the columns show only the records on this page."
     }
   },
   "crm": {
@@ -7275,6 +7284,9 @@
     "admin": {
       "subtitle": "Objects, fields and users",
       "description": "Shape records and fields, and manage who may do what"
+    },
+    "pipeline": {
+      "title": "Pipeline"
     }
   }
 }

@@ -16,6 +16,7 @@ import {
   Building2,
   Users,
   Handshake,
+  KanbanSquare,
   CheckSquare,
 } from "lucide-react";
 import { useAuthStore } from "../../stores/authStore";
@@ -116,14 +117,30 @@ export const Navbar: React.FC = () => {
       icon: Handshake,
     },
     {
+      href: "/platform/crm_opportunity/pipeline",
+      label: t("crm.pipeline.title", "Pipeline"),
+      icon: KanbanSquare,
+    },
+    {
       href: "/platform/crm_task",
       label: t("crm.tasks.title", "Tasks"),
       icon: CheckSquare,
     },
   ];
 
-  const isActive = (path: string) =>
-    location.pathname === path || location.pathname.startsWith(path + "/");
+  // The most specific match wins. /platform/crm_opportunity is a prefix of
+  // /platform/crm_opportunity/pipeline, so a plain prefix test lights up both
+  // Opportunities and Pipeline at once and neither looks like the page you
+  // are on.
+  const activeHref = navLinks
+    .map((link) => link.href)
+    .filter(
+      (href) =>
+        location.pathname === href || location.pathname.startsWith(href + "/"),
+    )
+    .sort((a, b) => b.length - a.length)[0];
+
+  const isActive = (path: string) => path === activeHref;
 
   return (
     <nav className="bg-white dark:bg-sidebar border-b border-gray-100 dark:border-white/5 sticky top-0 z-50">

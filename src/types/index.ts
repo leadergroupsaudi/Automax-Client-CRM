@@ -1868,6 +1868,34 @@ export const LEGACY_REPORT_DATA_SOURCES = [
   "performance_channel",
 ] as const;
 
+/**
+ * One grouped question about a data source. A dashboard tile and a pipeline
+ * column are built from this rather than from a page of rows: a page totals to
+ * the wrong number, and looks like the right one.
+ */
+export interface ReportAggregateRequest {
+  data_source: string;
+  filters?: ReportFilter[];
+  /** Empty groups everything into one row: the total. */
+  group_by?: string;
+  /** count | sum | avg | min | max. Empty means count. */
+  metric?: "count" | "sum" | "avg" | "min" | "max";
+  metric_field?: string;
+  limit?: number;
+}
+
+/**
+ * One group. `value` is null when no metric was asked for, or when every
+ * record in the group has the field empty - which is not zero.
+ */
+export interface ReportAggregateRow {
+  group: string;
+  /** The id behind the name, when the group was grouped by one. */
+  group_id?: string;
+  count: number;
+  value: number | null;
+}
+
 /** One field of a data source, as the server describes it. */
 export interface ServerDataSourceField {
   field: string;

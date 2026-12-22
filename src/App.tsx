@@ -402,6 +402,9 @@ const PlatformRecordCreatePage = lazy(() =>
     default: m.PlatformRecordCreatePage,
   })),
 );
+const PlatformPipelinePage = lazy(
+  () => import("./pages/platform/PlatformPipelinePage"),
+);
 const PlatformRecordEditPage = lazy(() =>
   import("./pages/platform/PlatformRecordEditPage").then((m) => ({
     default: m.PlatformRecordEditPage,
@@ -1805,6 +1808,12 @@ function App() {
                         <Route
                           path="/platform/:typeKey/new"
                           element={<PlatformRecordCreatePage />}
+                        />
+                        {/* Before :typeKey/:id, or "pipeline" is read as a
+                            record id and answered with a 400. */}
+                        <Route
+                          path="/platform/:typeKey/pipeline"
+                          element={<PlatformPipelinePage />}
                         />
                         <Route
                           path="/platform/:typeKey/:id"

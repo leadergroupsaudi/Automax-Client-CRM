@@ -72,6 +72,8 @@ import type {
   ReportFieldDefinition,
   DataSourceDefinition,
   ServerDataSource,
+  ReportAggregateRequest,
+  ReportAggregateRow,
   ReportQueryRequest,
   ReportQueryResponse,
   ReportExportRequest,
@@ -2660,6 +2662,19 @@ export const reportApi = {
   getDataSources: async (): Promise<ApiResponse<ServerDataSource[]>> => {
     const response = await apiClient.get<ApiResponse<ServerDataSource[]>>(
       "/admin/reports/data-sources",
+    );
+    return response.data;
+  },
+
+  // One grouped question: how many records per group and the metric over
+  // them, answered in the database. A board built from a page of rows would
+  // total that page rather than the pipeline.
+  aggregate: async (
+    request: ReportAggregateRequest,
+  ): Promise<ApiResponse<ReportAggregateRow[]>> => {
+    const response = await apiClient.post<ApiResponse<ReportAggregateRow[]>>(
+      "/admin/reports/aggregate",
+      request,
     );
     return response.data;
   },
