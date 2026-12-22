@@ -53,6 +53,7 @@ import type {
 } from "../../types";
 import { saveAs } from "file-saver";
 import { useAuthStore } from "@/stores/authStore";
+import { useServerFields } from "@/hooks/useReportDataSources";
 
 interface DynamicReportOption {
   value: string;
@@ -144,6 +145,9 @@ export const ReportBuilderPage: React.FC = () => {
 
   // State
   const [dataSource, setDataSource] = useState<ReportDataSource | null>(null);
+  // The server's description of this source's fields. Empty for a legacy
+  // source, whose fields the client still carries itself.
+  const serverFields = useServerFields(dataSource);
   const [selectedColumns, setSelectedColumns] = useState<
     { field: string; label: string; label_ar: string }[]
   >([]);
@@ -310,7 +314,12 @@ export const ReportBuilderPage: React.FC = () => {
 
   // Get fields for current data source with dynamic options enhanced
   const fields = useMemo(() => {
-    const baseFields = dataSource ? getFieldsForDataSource(dataSource) : [];
+    // The client carries the legacy sources' fields; a record type's come from
+    // the server, which is the only place they are described. Local first, so
+    // a legacy source keeps its richer definitions - categories, dynamic
+    // option lists - rather than the server's plainer ones.
+    const localFields = dataSource ? getFieldsForDataSource(dataSource) : [];
+    const baseFields = localFields.length > 0 ? localFields : serverFields;
 
     // Enhance fields with dynamic options
     return [...baseFields, ...stateFields].map((field) => {
@@ -334,7 +343,7 @@ export const ReportBuilderPage: React.FC = () => {
       }
       return fieldClone;
     });
-  }, [dataSource, dynamicOptionsMap, stateFields, user]);
+  }, [dataSource, dynamicOptionsMap, serverFields, stateFields, user]);
 
   // Get data source definition
   const dataSourceDef = useMemo(() => {

@@ -9,10 +9,12 @@ import {
   GitBranch,
   BarChart3,
   Tag,
+  Database,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ReportDataSource } from "../../types";
 import { isPerformanceDataSource } from "../../constants/reportFields";
+import { useReportDataSources } from "@/hooks/useReportDataSources";
 
 interface DataSourceSelectorProps {
   value: ReportDataSource | null;
@@ -28,6 +30,35 @@ const iconMap: Record<string, React.ElementType> = {
   GitBranch,
   BarChart3,
   Tag,
+  Database,
+};
+
+// The nine tiles below are hand-built: they carry their own icon, their own
+// translated description, and in four cases a sub-selector for a variant the
+// server treats as a separate source. Every data source the server names and
+// no tile covers gets a plain tile after them, so a record type configured in
+// the designer can be chosen without anyone editing this file.
+//
+// The variants belong to the tile that offers them, or they would appear
+// twice: once in their tile's dropdown and once as a tile of their own.
+const tileCovers: Record<string, string[]> = {
+  users: ["users", "users_performance"],
+  locations_by_status: [
+    "locations_by_status",
+    "locations_by_count",
+    "locations",
+  ],
+  classifications_by_status: [
+    "classifications_by_status",
+    "classifications_by_count",
+    "classifications",
+  ],
+  performance_department: [
+    "performance_department",
+    "performance_closure",
+    "performance_sla",
+    "performance_channel",
+  ],
 };
 
 const dataSources: {
@@ -115,7 +146,17 @@ export const DataSourceSelector: React.FC<DataSourceSelectorProps> = ({
   value,
   onChange,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { sources } = useReportDataSources();
+
+  // Whatever the server offers that no hand-built tile already covers.
+  const discovered = React.useMemo(() => {
+    const covered = new Set<string>();
+    for (const tile of dataSources) {
+      for (const name of tileCovers[tile.key] ?? [tile.key]) covered.add(name);
+    }
+    return sources.filter((source) => !covered.has(source.name));
+  }, [sources]);
 
   return (
     <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3">
@@ -225,6 +266,56 @@ export const DataSourceSelector: React.FC<DataSourceSelectorProps> = ({
                   {t(source.descKey)}
                 </p>
               )}
+            </div>
+          </button>
+        );
+      })}
+
+      {discovered.map((source) => {
+        const isSelected = value === source.name;
+        const label =
+          i18n.language === "ar" && source.label_ar
+            ? source.label_ar
+            : source.label;
+        return (
+          <button
+            key={source.name}
+            type="button"
+            onClick={() => onChange(source.name)}
+            className={cn(
+              "flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all min-h-[120px] min-w-0",
+              isSelected
+                ? "border-[hsl(var(--primary))] bg-[hsl(var(--primary)/0.1)]"
+                : "border-[hsl(var(--border))] bg-[hsl(var(--card))] hover:border-[hsl(var(--primary)/0.5)]",
+            )}
+          >
+            <div
+              className={cn(
+                "w-10 h-10 shrink-0 rounded-lg flex items-center justify-center",
+                isSelected
+                  ? "bg-[hsl(var(--primary))] text-white"
+                  : "bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))]",
+              )}
+            >
+              <Database className="w-5 h-5" />
+            </div>
+            <div className="text-center w-full min-w-0">
+              <p
+                className={cn(
+                  "text-sm font-medium break-words",
+                  isSelected
+                    ? "text-[hsl(var(--primary))]"
+                    : "text-[hsl(var(--foreground))]",
+                )}
+              >
+                {label}
+              </p>
+              <p className="text-xs text-[hsl(var(--muted-foreground))] mt-0.5 line-clamp-2 break-words">
+                {t("reports.dataSources.recordCount", {
+                  count: source.fields.length,
+                  defaultValue: "{{count}} fields",
+                })}
+              </p>
             </div>
           </button>
         );

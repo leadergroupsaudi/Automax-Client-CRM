@@ -2146,7 +2146,8 @@
         "closure": "Closure & Reopen",
         "sla": "Speed of Performance (SLA)",
         "channel": "Incidents by Channel"
-      }
+      },
+      "recordCount": "{{count}} fields"
     },
     "limit": "limit",
     "records": "records",

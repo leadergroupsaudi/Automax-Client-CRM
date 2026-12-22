@@ -71,6 +71,7 @@ import type {
   ReportDataSource,
   ReportFieldDefinition,
   DataSourceDefinition,
+  ServerDataSource,
   ReportQueryRequest,
   ReportQueryResponse,
   ReportExportRequest,
@@ -2652,9 +2653,12 @@ export const requestApi = {
 
 // Report Builder API
 export const reportApi = {
-  // Get available data sources with their field definitions
-  getDataSources: async (): Promise<ApiResponse<DataSourceDefinition[]>> => {
-    const response = await apiClient.get<ApiResponse<DataSourceDefinition[]>>(
+  // The catalogue of data sources the server will actually answer about: the
+  // hand-written ones and every record type the caller may report on. The
+  // second group exists only here, so a client that does not read this cannot
+  // offer them.
+  getDataSources: async (): Promise<ApiResponse<ServerDataSource[]>> => {
+    const response = await apiClient.get<ApiResponse<ServerDataSource[]>>(
       "/admin/reports/data-sources",
     );
     return response.data;

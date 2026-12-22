@@ -1840,23 +1840,52 @@ export interface CreateRequestRequest {
 // ===========================================
 
 // Report Data Sources
-export type ReportDataSource =
-  | "incidents"
-  | "requests"
-  | "action_logs"
-  | "users"
-  | "users_performance"
-  | "departments"
-  | "locations_by_status"
-  | "locations_by_count"
-  | "locations"
-  | "classifications_by_status"
-  | "classifications_by_count"
-  | "workflows"
-  | "performance_department"
-  | "performance_closure"
-  | "performance_sla"
-  | "performance_channel";
+/**
+ * A data source is whatever the server serves. It used to be a closed list of
+ * sixteen, which meant a record type could never be one: the server grew a new
+ * source and the client could not name it. The known legacy names are kept
+ * below for the hand-built tiles that need them; everything else comes from
+ * GET /admin/reports/data-sources.
+ */
+export type ReportDataSource = string;
+
+export const LEGACY_REPORT_DATA_SOURCES = [
+  "incidents",
+  "requests",
+  "action_logs",
+  "users",
+  "users_performance",
+  "departments",
+  "locations_by_status",
+  "locations_by_count",
+  "locations",
+  "classifications_by_status",
+  "classifications_by_count",
+  "workflows",
+  "performance_department",
+  "performance_closure",
+  "performance_sla",
+  "performance_channel",
+] as const;
+
+/** One field of a data source, as the server describes it. */
+export interface ServerDataSourceField {
+  field: string;
+  label: string;
+  label_ar?: string;
+  /** string | number | date | boolean | uuid */
+  type: string;
+  filterable: boolean;
+  sortable: boolean;
+}
+
+/** One data source, as the server describes it. */
+export interface ServerDataSource {
+  name: string;
+  label: string;
+  label_ar?: string;
+  fields: ServerDataSourceField[];
+}
 
 // Filter Operators
 export type FilterOperator =
