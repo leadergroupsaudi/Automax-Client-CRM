@@ -460,11 +460,12 @@ export const ReportBuilderPage: React.FC = () => {
     const request: ReportQueryRequest = {
       data_source: dataSource!,
       columns: selectedColumns,
-      // Performance sources need the real operator (date range "between",
-      // multiselect "in"); other sources keep their existing behaviour.
+      // The same filters the export sends. Forcing "equals" here used to make
+      // the preview disagree with the file it was previewing: pick "contains"
+      // and the preview narrowed to exact matches while the export did not.
       filters: getValidFilters(filters).map(({ field, operator, value }) => ({
         field,
-        operator: isPerformanceDataSource(dataSource) ? operator : "equals",
+        operator,
         value,
       })),
       sorting,
