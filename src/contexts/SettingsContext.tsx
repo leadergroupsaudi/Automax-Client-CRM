@@ -117,18 +117,31 @@ export const useSettings = () => {
   return context;
 };
 
+// The bundled wordmark's file name, needed in two places below: to fall back
+// to it, and to tell it apart from a logo a deployment uploaded.
+const BUNDLED_WORDMARK = "foxcrm.png";
+
 /** Shared resolved branding URLs and safe application defaults. */
 // eslint-disable-next-line react-refresh/only-export-components
 export const useAppBranding = () => {
   const { settings } = useSettings();
+  const configuredWordmark = resolveBrandingImage(settings, "logo_url");
   return {
     settings,
     // FoxCRM ships two marks: the full wordmark where there is horizontal
     // room, and the fox head alone for collapsed sidebars and favicons, where
     // a wordmark would either overflow or be unreadable. Both are still
     // overridden by whatever a deployment uploads in branding settings.
-    mainLogo:
-      resolveBrandingImage(settings, "logo_url") ?? publicUrl("foxcrm.png"),
+    mainLogo: configuredWordmark ?? publicUrl(BUNDLED_WORDMARK),
+    // The same wordmark for a dark background. Its "FOX" is the brand navy,
+    // which on the dark sign-in panel is all but invisible, so the bundled
+    // mark has a variant with those letters in white. A wordmark a deployment
+    // uploaded is theirs and is used as it is: we have no light version of it
+    // and recolouring someone's logo is not ours to do.
+    mainLogoOnDark:
+      configuredWordmark && !configuredWordmark.endsWith(BUNDLED_WORDMARK)
+        ? configuredWordmark
+        : publicUrl("foxcrm-light.png"),
     smallLogo:
       resolveBrandingImage(settings, "logo_small_url") ??
       publicUrl("foxcrm-mark.png"),

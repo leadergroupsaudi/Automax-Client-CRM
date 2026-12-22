@@ -14,7 +14,7 @@ import { useAppBranding } from "../../contexts/SettingsContext";
 
 export const AuthLayout: React.FC = () => {
   const { t } = useTranslation();
-  const { mainLogo, smallLogo, logoAlt } = useAppBranding();
+  const { mainLogo, mainLogoOnDark, smallLogo, logoAlt } = useAppBranding();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const [isLangOpen, setIsLangOpen] = useState(false);
   const [currentLang, setCurrentLang] = useState(getCurrentLanguage());
@@ -33,7 +33,12 @@ export const AuthLayout: React.FC = () => {
     window.APP_CONFIG?.CLIENT === "EPM940" ||
     import.meta.env.VITE_CLIENT === "EPM940";
   const { theme } = useTheme();
-  const formLogo = mainLogo ?? (isEPM940 ? publicUrl("epm-logo.png") : null);
+  const isDark = theme === "dark";
+  // The wordmark over the sign-in form. This side of the screen is dark in
+  // dark mode, and the wordmark's "FOX" is the brand navy, so it needs the
+  // light variant there or it reads as three missing letters.
+  const wordmark = isDark ? mainLogoOnDark : mainLogo;
+  const formLogo = wordmark ?? (isEPM940 ? publicUrl("epm-logo.png") : null);
 
   const isEpmDark = isEPM940 && theme === "dark";
   // Close language dropdown when clicking outside
@@ -203,7 +208,7 @@ export const AuthLayout: React.FC = () => {
           <div className="lg:hidden">
             <Link to="/" className="flex items-center gap-2">
               <img
-                src={mainLogo}
+                src={wordmark}
                 alt={logoAlt}
                 className="h-6 object-contain"
               />
