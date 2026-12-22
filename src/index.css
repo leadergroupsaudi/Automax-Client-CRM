@@ -21,12 +21,13 @@
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 47.4% 11.2%;
 
-    /* Primary - Deep teal. The CRM's own colour: 221 blue belongs to the
-       government product this grew from, and a sales tool that looks like a
-       compliance tool gets read as one. It also meets the teal already in the
-       EPM940 brand gradient below. Dark enough for white text at 6.2:1. */
-    --primary: 187 80% 26%;
-    --primary-foreground: 180 25% 98%;
+    /* Primary - FoxCRM orange, deepened. The logo's orange is exactly
+       hsl(10 85% 52%); at that lightness white type on it lands at 3.9:1 and
+       fails AA, so solid controls use the same hue at 42% (5.5:1) and the
+       logo value itself lives in --accent, where it carries icons, borders
+       and gradients rather than small text. */
+    --primary: 10 85% 42%;
+    --primary-foreground: 0 0% 100%;
 
     /* Secondary - Sophisticated slate */
     --secondary: 210 40% 96.1%;
@@ -36,48 +37,51 @@
     --muted: 210 40% 96.1%;
     --muted-foreground: 215.4 16.3% 46.9%;
 
-    /* Accent - Indigo. It is paired with primary in every gradient, so it
-       sits one hue-step away rather than opposite: teal travels through blue
-       to indigo without the two ends fighting. */
-    --accent: 231 55% 45%;
+    /* Accent - The logo orange, #ED411D, sampled from the mark. Paired with
+       primary in every gradient, so a gradient is the fox's own two tones
+       rather than a trip across the colour wheel. */
+    --accent: 10 85% 52%;
     --accent-foreground: 210 40% 98%;
 
-    /* Destructive - Warning colors */
-    --destructive: 0 84.2% 60.2%;
+    /* Destructive - Crimson rather than red. Pure red at hue 0 sits ten
+       degrees from the brand orange; destruction has to be unmistakable. */
+    --destructive: 350 78% 45%;
     --destructive-foreground: 210 40% 98%;
 
     /* Success - Professional green */
     --success: 142.1 76.2% 36.3%;
     --success-foreground: 355.7 100% 97.3%;
 
-    /* Warning - Attention yellow */
-    --warning: 32.1 94.6% 43.7%;
+    /* Warning - Moved from amber to gold. At 32 it was a near-neighbour of
+       the brand orange, which would have made every warning look like a
+       primary action. */
+    --warning: 43 96% 42%;
     --warning-foreground: 0 0% 100%;
 
-    /* Info - Clear blue, pushed off cyan so an info badge is not mistaken
-       for a primary action now that primary is teal. */
-    --info: 217 85% 52%;
+    /* Info - The logo navy's hue (217) at a readable lightness, so the
+       informational blue belongs to the same family as the wordmark. */
+    --info: 217 85% 45%;
     --info-foreground: 0 0% 100%;
 
     /* Borders and inputs */
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
-    --ring: 187 80% 26%;
+    --ring: 10 85% 42%;
 
     /* Border radius - Modern */
     --radius: 0.75rem;
 
     /* Sidebar - Professional dark sidebar */
-    --sidebar-background: 222.2 47.4% 11.2%;
+    --sidebar-background: 217 69% 14%;
     --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 187 70% 38%;
+    --sidebar-primary: 10 85% 52%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 217.2 32.6% 17.5%;
     --sidebar-accent-foreground: 210 40% 98%;
     --sidebar-border: 217.2 32.6% 17.5%;
-    --sidebar-ring: 187 70% 38%;
+    --sidebar-ring: 10 85% 52%;
 
-    --login-circle: 212 84% 49%;
+    --login-circle: 10 85% 52%;
 
     /* EPM940 Branding */
     --epm-background-start: 221 100% 50%; /* blue-600 */
@@ -111,9 +115,9 @@
     --popover: 217.2 32.6% 17.5%;
     --popover-foreground: 210 40% 98%;
 
-    /* Primary - The same teal, lifted for a dark surface (5.8:1 on the app
-       background). */
-    --primary: 184 62% 42%;
+    /* Primary - The brand orange lifted for a dark surface (5.3:1 on the
+       app background). */
+    --primary: 12 88% 58%;
     --primary-foreground: 210 40% 98%;
 
     /* Secondary */
@@ -124,12 +128,12 @@
     --muted: 217.2 32.6% 20%;
     --muted-foreground: 215 20.2% 65.1%;
 
-    /* Accent - The indigo, lifted to match. */
-    --accent: 231 62% 62%;
+    /* Accent - Lifted to match. */
+    --accent: 10 85% 64%;
     --accent-foreground: 210 40% 98%;
 
     /* Destructive */
-    --destructive: 0 62.8% 50%;
+    --destructive: 350 72% 55%;
     --destructive-foreground: 210 40% 98%;
 
     /* Success */
@@ -137,27 +141,27 @@
     --success-foreground: 355.7 100% 97.3%;
 
     /* Warning */
-    --warning: 32.1 94.6% 43.7%;
+    --warning: 43 96% 52%;
     --warning-foreground: 0 0% 100%;
 
     /* Info */
-    --info: 217 85% 60%;
+    --info: 217 85% 62%;
     --info-foreground: 0 0% 100%;
 
     /* Borders and inputs */
     --border: 217.2 32.6% 25%;
     --input: 217.2 32.6% 25%;
-    --ring: 184 62% 42%;
+    --ring: 12 88% 58%;
 
     /* Sidebar - Dark slate */
-    --sidebar-background: 222 47% 9%;
+    --sidebar-background: 217 70% 9%;
     --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 184 62% 45%;
+    --sidebar-primary: 12 88% 58%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 217.2 32.6% 17.5%;
     --sidebar-accent-foreground: 210 40% 98%;
     --sidebar-border: 217.2 32.6% 17.5%;
-    --sidebar-ring: 184 62% 45%;
+    --sidebar-ring: 12 88% 58%;
 
     /* EPM940 Branding */
     --epm-background-start: 223 96% 11%;

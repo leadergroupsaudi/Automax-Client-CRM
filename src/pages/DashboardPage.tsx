@@ -117,10 +117,11 @@ export const DashboardPage: React.FC = () => {
   // They share the engine's licence feature and its view permission, because
   // that is what actually gates them on the server.
   //
-  // COLOUR CARRIES THE FUNNEL. Leads, Accounts, Contacts and Deals walk one
-  // teal-to-indigo ramp in funnel order, so the sequence is information and
-  // not decoration. Tasks is the single warm card on the page, in the theme's
-  // warning hue, because a task is the one thing here that is due.
+  // COLOUR CARRIES ONE BIT, NOT NINE. The brand is two colours: the FoxCRM
+  // navy and the fox's orange. So the objects you keep records in are all the
+  // same navy — they are the same kind of thing, and their icon and label say
+  // which — and the orange is spent once, on the card where the money is.
+  // Four shades of navy would have been decoration pretending to be meaning.
   const crmObjectCards: NavigationCard[] = [
     {
       title: t("crm.leads.title", "Leads"),
@@ -131,7 +132,7 @@ export const DashboardPage: React.FC = () => {
       ),
       href: "/platform/crm_lead",
       icon: UserPlus,
-      gradient: "from-[#0E7C8A] to-[#0A5A66]",
+      gradient: "from-[#16294A] to-[#0B1E3C]",
       shadowColor: "shadow-blue-500/20",
       permissions: [PERMISSIONS.EO_VIEW],
       licenseFeature: "platform_engine",
@@ -145,7 +146,7 @@ export const DashboardPage: React.FC = () => {
       ),
       href: "/platform/crm_account",
       icon: Building2,
-      gradient: "from-[#13708F] to-[#0C5069]",
+      gradient: "from-[#16294A] to-[#0B1E3C]",
       shadowColor: "shadow-indigo-500/20",
       permissions: [PERMISSIONS.EO_VIEW],
       licenseFeature: "platform_engine",
@@ -159,7 +160,7 @@ export const DashboardPage: React.FC = () => {
       ),
       href: "/platform/crm_contact",
       icon: Users,
-      gradient: "from-[#1C5F9E] to-[#143F74]",
+      gradient: "from-[#16294A] to-[#0B1E3C]",
       shadowColor: "shadow-pink-500/20",
       permissions: [PERMISSIONS.EO_VIEW],
       licenseFeature: "platform_engine",
@@ -173,7 +174,7 @@ export const DashboardPage: React.FC = () => {
       ),
       href: "/platform/crm_deal",
       icon: Handshake,
-      gradient: "from-[#2A4BAE] to-[#1D3280]",
+      gradient: "from-[#ED411D] to-[#C42E10]",
       shadowColor: "shadow-emerald-500/20",
       permissions: [PERMISSIONS.EO_VIEW],
       licenseFeature: "platform_engine",
@@ -187,7 +188,7 @@ export const DashboardPage: React.FC = () => {
       ),
       href: "/platform/crm_task",
       icon: CheckSquare,
-      gradient: "from-[#D9800F] to-[#A35E07]",
+      gradient: "from-[#16294A] to-[#0B1E3C]",
       shadowColor: "shadow-amber-600/20",
       permissions: [PERMISSIONS.EO_VIEW],
       licenseFeature: "platform_engine",

@@ -133,7 +133,7 @@ export const Navbar: React.FC = () => {
           <div className="flex items-center">
             {/* Logo */}
             <Link to="/" className="flex items-center gap-2 mr-8">
-              <BrandLogo className="h-9 w-auto" />
+              <BrandLogo variant="main" className="h-8 w-auto" />
             </Link>
 
             {/* Desktop Navigation */}

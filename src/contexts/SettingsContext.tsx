@@ -95,12 +95,16 @@ export const useAppBranding = () => {
   const { settings } = useSettings();
   return {
     settings,
+    // FoxCRM ships two marks: the full wordmark where there is horizontal
+    // room, and the fox head alone for collapsed sidebars and favicons, where
+    // a wordmark would either overflow or be unreadable. Both are still
+    // overridden by whatever a deployment uploads in branding settings.
     mainLogo:
-      resolveBrandingImage(settings, "logo_url") ?? publicUrl("epm-logo.png"),
+      resolveBrandingImage(settings, "logo_url") ?? publicUrl("foxcrm.png"),
     smallLogo:
       resolveBrandingImage(settings, "logo_small_url") ??
-      publicUrl("epm-logo.png"),
+      publicUrl("foxcrm-mark.png"),
     favicon: resolveBrandingImage(settings, "favicon_url"),
-    logoAlt: settings?.logo_alt_text || settings?.app_name || "Automax",
+    logoAlt: settings?.logo_alt_text || settings?.app_name || "FoxCRM",
   };
 };
