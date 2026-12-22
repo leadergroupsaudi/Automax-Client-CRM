@@ -12,9 +12,9 @@ interface Props {
 }
 
 /**
- * A tab for one child type. Styled apart from the record's own tabs (indigo,
- * inside a tinted group, with a child icon) so it reads as "records under
- * this one", and badged with the server's own total.
+ * A tab for one child type. Styled apart from the record's own tabs (the
+ * brand navy, inside a tinted group, with a child icon) so it reads as
+ * "records under this one", and badged with the server's own total.
  */
 export const PlatformChildTabButton: React.FC<Props> = ({
   recordId,
@@ -35,8 +35,8 @@ export const PlatformChildTabButton: React.FC<Props> = ({
       data-child-type={childType.key}
       className={`inline-flex items-center gap-1.5 px-3 my-0.5 mx-0.5 rounded-md text-sm font-medium transition-colors ${
         active
-          ? "bg-indigo-600 text-white shadow-sm"
-          : "text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-500/20"
+          ? "bg-[hsl(var(--sidebar-background))] text-white shadow-sm"
+          : "text-[hsl(var(--sidebar-background))] dark:text-white/80 hover:bg-[hsl(var(--sidebar-background))]/10 dark:hover:bg-white/10"
       }`}
     >
       <CornerDownRight
@@ -47,7 +47,9 @@ export const PlatformChildTabButton: React.FC<Props> = ({
       {typeof total === "number" && total > 0 && (
         <span
           className={`inline-flex items-center px-1.5 rounded-full text-xs tabular-nums ${
-            active ? "bg-white/25" : "bg-indigo-500/15"
+            active
+              ? "bg-white/25"
+              : "bg-[hsl(var(--sidebar-background))]/10 dark:bg-white/10"
           }`}
         >
           {total}

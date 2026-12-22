@@ -5439,12 +5439,12 @@
     "removeAssignmentConfirm": "إزالة هذا التعيين؟"
   },
   "navigation": {
-    "streamlineYour": "بسط",
-    "workflowAutomation": "أتمتة سير العمل",
-    "theCompletePlatformForManagingYourBusiness": "المنصة الكاملة لإدارة عمليات أعمالك، وصول المستخدمين، وهيكل المنظمة مع أمان على مستوى المؤسسات.",
-    "roleBasedAccessControl": "التحكم في الوصول المبني على الأدوار",
-    "hierarchicalOrganizationManagement": "إدارة المنظمة الهرمية",
-    "realTimeAnalyticsDashboard": "لوحة تحليلات البيانات في الوقت الفعلي",
+    "streamlineYour": "كل صفقة،",
+    "workflowAutomation": "في مسار واحد",
+    "theCompletePlatformForManagingYourBusiness": "تتبع العملاء المحتملين من أول اتصال حتى إتمام الصفقة، مع الحساب وجهات الاتصال والأعمال المرتبطة به في مكان واحد.",
+    "roleBasedAccessControl": "من العميل المحتمل إلى إتمام الصفقة",
+    "hierarchicalOrganizationManagement": "الحسابات وجهات الاتصال والأعمال المرتبطة بها",
+    "realTimeAnalyticsDashboard": "حقول ومراحل تغيرها بنفسك",
     "automaxAllRightsReserved": "FoxCRM. جميع الحقوق محفوظة.",
     "unread": "غير مقروء",
     "noNotifications": "لا توجد إشعارات"

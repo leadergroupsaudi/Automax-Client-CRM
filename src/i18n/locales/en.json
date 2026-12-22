@@ -5704,12 +5704,12 @@
     "toStateRequired": "{{field}} to state is required"
   },
   "navigation": {
-    "streamlineYour": "Streamline your",
-    "workflowAutomation": "workflow automation",
-    "theCompletePlatformForManagingYourBusiness": "The complete platform for managing your business operations, user access, and organizational structure with enterprise-grade security.",
-    "roleBasedAccessControl": "Role-based access control",
-    "hierarchicalOrganizationManagement": "Hierarchical organization management",
-    "realTimeAnalyticsDashboard": "Real-time analytics dashboard",
+    "streamlineYour": "Every deal,",
+    "workflowAutomation": "in one pipeline",
+    "theCompletePlatformForManagingYourBusiness": "Track leads from first contact to closed business, and keep the account, its contacts and the work against them in one place.",
+    "roleBasedAccessControl": "Leads through to closed business",
+    "hierarchicalOrganizationManagement": "Accounts, contacts and the work against them",
+    "realTimeAnalyticsDashboard": "Fields and stages you change yourself",
     "automaxAllRightsReserved": "FoxCRM. All rights reserved.",
     "unread": "unread",
     "noNotifications": "No notifications"
@@ -6494,7 +6494,7 @@
       "suggestDeadline": "Deadline adjusted"
     },
     "title": "All records",
-    "subtitle": "Leads, accounts, contacts, deals and tasks",
+    "subtitle": "Leads, accounts, contacts, opportunities and tasks",
     "myAssignedTitle": "My assigned records",
     "newRecord": "New record",
     "empty": "No records yet",

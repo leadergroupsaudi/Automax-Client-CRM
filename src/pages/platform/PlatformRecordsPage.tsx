@@ -299,8 +299,8 @@ export const PlatformRecordsPage: React.FC = () => {
       {/* Page header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-indigo-500/10">
-            <Briefcase className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+          <div className="p-2 rounded-lg bg-[hsl(var(--primary))]/10">
+            <Briefcase className="w-5 h-5 text-[hsl(var(--primary))]" />
           </div>
           <div>
             <div className="flex items-center gap-2">
@@ -308,7 +308,7 @@ export const PlatformRecordsPage: React.FC = () => {
                 {title}
               </h1>
               {!isLoading && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold tabular-nums bg-indigo-500/10 text-indigo-700 dark:text-indigo-300">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold tabular-nums bg-[hsl(var(--primary))]/10 text-[hsl(var(--primary))]">
                   {total}
                 </span>
               )}

@@ -14,7 +14,7 @@ import { useAppBranding } from "../../contexts/SettingsContext";
 
 export const AuthLayout: React.FC = () => {
   const { t } = useTranslation();
-  const { mainLogo, logoAlt } = useAppBranding();
+  const { mainLogo, smallLogo, logoAlt } = useAppBranding();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const [isLangOpen, setIsLangOpen] = useState(false);
   const [currentLang, setCurrentLang] = useState(getCurrentLanguage());
@@ -114,7 +114,7 @@ export const AuthLayout: React.FC = () => {
         className={`hidden lg:flex lg:w-1/2 relative overflow-hidden ${
           isEpmDark
             ? "bg-linear-to-br from-epm-background-start via-epm-background-middle to-epm-background-end"
-            : "bg-linear-to-br from-blue-600 via-blue-700 to-indigo-800"
+            : "bg-linear-to-br from-[#16294A] via-[#0F2340] to-[#0B1E3C]"
         }`}
       >
         <div className="absolute inset-0 opacity-100">
@@ -135,11 +135,17 @@ export const AuthLayout: React.FC = () => {
           {/* Logo */}
 
           <div className="flex items-center gap-3">
+            {/* The mark, not the wordmark: the wordmark's "FOX" is this
+                panel's own navy and would disappear into it. */}
             <img
-              src={publicUrl("epm940_rebranding/automax.svg")}
-              alt="Automax"
-              className="h-9 object-contain"
+              src={smallLogo}
+              alt=""
+              aria-hidden="true"
+              className="h-9 w-9 object-contain"
             />
+            <span className="text-2xl font-semibold tracking-tight text-white">
+              {logoAlt}
+            </span>
           </div>
 
           <div className="space-y-8">
@@ -151,13 +157,13 @@ export const AuthLayout: React.FC = () => {
                   className={
                     isEpmDark
                       ? "bg-linear-to-r from-epm-gradient-start via-epm-gradient-middle to-epm-gradient-end bg-clip-text text-transparent"
-                      : "text-blue-200"
+                      : "text-[hsl(var(--accent))]"
                   }
                 >
                   {t("navigation.workflowAutomation")}
                 </span>
               </h1>
-              <p className="mt-6 text-lg text-blue-100 max-w-md leading-relaxed">
+              <p className="mt-6 text-lg text-white/80 max-w-md leading-relaxed">
                 {t("navigation.theCompletePlatformForManagingYourBusiness")}
               </p>
             </div>
@@ -170,7 +176,7 @@ export const AuthLayout: React.FC = () => {
                     {feature.icon}
                   </div>
                   <span
-                    className={`font-medium ${isEpmDark ? "text-gray-300" : "text-blue-100"}`}
+                    className={`font-medium ${isEpmDark ? "text-gray-300" : "text-white/80"}`}
                   >
                     {feature.text}
                   </span>
@@ -179,9 +185,10 @@ export const AuthLayout: React.FC = () => {
             </div>
           </div>
 
-          <div className="text-blue-200 text-sm">
+          <div className="text-white/60 text-sm">
             {window.APP_CONFIG?.APP_VERSION || "1.0.2"} ©{" "}
-            {new Date().getFullYear()} Automax. All rights reserved.
+            {new Date().getFullYear()}{" "}
+            {t("navigation.automaxAllRightsReserved")}
           </div>
         </div>
       </div>
@@ -196,12 +203,8 @@ export const AuthLayout: React.FC = () => {
           <div className="lg:hidden">
             <Link to="/" className="flex items-center gap-2">
               <img
-                src={publicUrl(
-                  theme === "dark"
-                    ? "epm940_rebranding/automax.svg"
-                    : "epm940_rebranding/automax-dark.svg",
-                )}
-                alt="Automax"
+                src={mainLogo}
+                alt={logoAlt}
                 className="h-6 object-contain"
               />
             </Link>

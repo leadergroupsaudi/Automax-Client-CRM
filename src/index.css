@@ -81,7 +81,11 @@
     --sidebar-border: 217.2 32.6% 17.5%;
     --sidebar-ring: 10 85% 52%;
 
-    --login-circle: 10 85% 52%;
+    /* The decorative circles on the login panel. A tonal lift of the navy
+       behind them, not the accent: they sit under the headline and the
+       feature list, so an orange circle at full opacity puts orange type
+       on orange. The brand's own colour is on the sign-in button. */
+    --login-circle: 217 55% 26%;
 
     /* EPM940 Branding */
     --epm-background-start: 221 100% 50%; /* blue-600 */

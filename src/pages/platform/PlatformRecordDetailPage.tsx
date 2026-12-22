@@ -422,7 +422,7 @@ export const PlatformRecordDetailPage: React.FC = () => {
           </button>
           {childTabs.length > 0 && (
             <div
-              className="flex items-stretch mx-2 my-1.5 rounded-lg bg-indigo-50/70 dark:bg-indigo-500/10 ring-1 ring-indigo-200/70 dark:ring-indigo-400/20"
+              className="flex items-stretch mx-2 my-1.5 rounded-lg bg-[hsl(var(--sidebar-background))]/5 dark:bg-[hsl(var(--sidebar-background))]/40 ring-1 ring-[hsl(var(--sidebar-background))]/15 dark:ring-white/10"
               role="group"
               aria-label={t("platform.detail.tabs.childGroup", "Child records")}
             >

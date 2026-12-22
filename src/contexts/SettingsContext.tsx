@@ -7,6 +7,19 @@ import { hexToHSL } from "@/lib/utils";
 import { publicUrl, resolveBrandingImage } from "../utils/publicUrl";
 import { THEME_CONFIG_NAME, parseThemeConfig } from "../api/themeConfig";
 import { applyThemeConfig } from "../utils/applyThemeConfig";
+import { readableTextOn } from "../utils/color";
+
+// The custom properties the legacy settings colours drive. Listed once so
+// the theme-config path clears exactly what this path sets.
+const SETTINGS_COLOUR_VARS = [
+  "--primary",
+  "--primary-foreground",
+  "--secondary",
+  "--secondary-foreground",
+  "--accent",
+  "--accent-foreground",
+  "--ring",
+] as const;
 
 interface SettingsContextType {
   settings: Settings | null;
@@ -44,13 +57,28 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({
 
     if (themeConfig) {
       // Inline styles would beat the theme's stylesheet, so drop them.
-      root.style.removeProperty("--primary");
-      root.style.removeProperty("--secondary");
-      root.style.removeProperty("--accent");
+      for (const v of SETTINGS_COLOUR_VARS) root.style.removeProperty(v);
     } else {
+      // Each colour is set with the foreground that reads on it. Without the
+      // pair, a dark secondary keeps index.css's near-black --secondary-
+      // foreground and a "secondary" button becomes black on navy; the theme
+      // config path (applyThemeConfig) has always set them together.
       root.style.setProperty("--primary", hexToHSL(settings.primary_color));
+      root.style.setProperty(
+        "--primary-foreground",
+        hexToHSL(readableTextOn(settings.primary_color)),
+      );
       root.style.setProperty("--secondary", hexToHSL(settings.secondary_color));
+      root.style.setProperty(
+        "--secondary-foreground",
+        hexToHSL(readableTextOn(settings.secondary_color)),
+      );
       root.style.setProperty("--accent", hexToHSL(settings.accent_color));
+      root.style.setProperty(
+        "--accent-foreground",
+        hexToHSL(readableTextOn(settings.accent_color)),
+      );
+      root.style.setProperty("--ring", hexToHSL(settings.primary_color));
     }
   }, [settings, themeConfig]);
 

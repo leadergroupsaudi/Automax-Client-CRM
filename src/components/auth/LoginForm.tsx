@@ -428,7 +428,7 @@ export const LoginForm: React.FC = () => {
               onClick={() => setMode("regular")}
               className={`flex-1 py-2 px-3 text-sm font-medium rounded-md transition-colors ${
                 loginMode === "regular"
-                  ? "bg-white text-blue-600 shadow-sm"
+                  ? "bg-white text-[hsl(var(--primary))] shadow-sm"
                   : "text-gray-500 hover:text-gray-700"
               }`}
             >
@@ -442,7 +442,7 @@ export const LoginForm: React.FC = () => {
               onClick={() => setMode("ldap")}
               className={`flex-1 py-2 px-3 text-sm font-medium rounded-md transition-colors ${
                 loginMode === "ldap"
-                  ? "bg-white text-blue-600 shadow-sm"
+                  ? "bg-white text-[hsl(var(--primary))] shadow-sm"
                   : "text-gray-500 hover:text-gray-700"
               }`}
             >
@@ -456,7 +456,7 @@ export const LoginForm: React.FC = () => {
               onClick={() => setMode("sso")}
               className={`flex-1 py-2 px-3 text-sm font-medium rounded-md transition-colors ${
                 loginMode === "sso"
-                  ? "bg-white text-blue-600 shadow-sm"
+                  ? "bg-white text-[hsl(var(--primary))] shadow-sm"
                   : "text-gray-500 hover:text-gray-700"
               }`}
             >
@@ -628,7 +628,7 @@ export const LoginForm: React.FC = () => {
             {showForgotPassword && (
               <Link
                 to="/forgot-password"
-                className="text-sm font-medium text-blue-600 hover:text-blue-700 transition-colors"
+                className="text-sm font-medium text-[hsl(var(--primary))] hover:text-[hsl(var(--primary))]/85 transition-colors"
               >
                 {t("auth.forgotPassword")}
               </Link>
@@ -646,19 +646,19 @@ export const LoginForm: React.FC = () => {
                   onClick={() => setOtpMethod("sms")}
                   className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition-all ${
                     otpMethod === "sms"
-                      ? "border-blue-600 bg-blue-50 ring-1 ring-blue-600"
+                      ? "border-[hsl(var(--primary))] bg-[hsl(var(--primary))]/10 ring-1 ring-[hsl(var(--primary))]"
                       : "border-slate-200 bg-white hover:border-slate-300"
                   }`}
                 >
                   <span
                     className={`flex h-5 w-5 items-center justify-center rounded-full border ${
                       otpMethod === "sms"
-                        ? "border-blue-600"
+                        ? "border-[hsl(var(--primary))]"
                         : "border-slate-300"
                     }`}
                   >
                     {otpMethod === "sms" && (
-                      <span className="h-2.5 w-2.5 rounded-full bg-blue-600" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-[hsl(var(--primary))]" />
                     )}
                   </span>
 
@@ -763,7 +763,7 @@ export const LoginForm: React.FC = () => {
           {t("auth.noAccount")}{" "}
           <Link
             to="/register"
-            className="font-semibold text-blue-600 hover:text-blue-700 transition-colors"
+            className="font-semibold text-[hsl(var(--primary))] hover:text-[hsl(var(--primary))]/85 transition-colors"
           >
             {t("auth.signUp")}
           </Link>
