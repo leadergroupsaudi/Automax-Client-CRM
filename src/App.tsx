@@ -29,6 +29,7 @@ import {
   CallCentreLayout,
   ReportsLayout,
   GoalLayout,
+  EoLayout,
 } from "./components/layout";
 import { PERMISSIONS } from "./constants/permissions";
 import { SettingsProvider } from "./contexts/SettingsContext";
@@ -368,6 +369,43 @@ const CommunicationsPage = lazy(() =>
 );
 const GoalsPage = lazy(() =>
   import("./pages/admin/GoalsPage").then((m) => ({ default: m.GoalsPage })),
+);
+
+// Executive Office (EO) record platform
+const EoTypesPage = lazy(() =>
+  import("./pages/admin/EoTypesPage").then((m) => ({
+    default: m.EoTypesPage,
+  })),
+);
+const EoTypeDesignerPage = lazy(() =>
+  import("./pages/admin/EoTypeDesignerPage").then((m) => ({
+    default: m.EoTypeDesignerPage,
+  })),
+);
+const EoRecordsPage = lazy(() =>
+  import("./pages/eo/EoRecordsPage").then((m) => ({
+    default: m.EoRecordsPage,
+  })),
+);
+const EoExecutiveTrackerPage = lazy(() =>
+  import("./pages/eo/EoExecutiveTrackerPage").then((m) => ({
+    default: m.EoExecutiveTrackerPage,
+  })),
+);
+const EoRecordDetailPage = lazy(() =>
+  import("./pages/eo/EoRecordDetailPage").then((m) => ({
+    default: m.EoRecordDetailPage,
+  })),
+);
+const EoRecordCreatePage = lazy(() =>
+  import("./pages/eo/EoRecordCreatePage").then((m) => ({
+    default: m.EoRecordCreatePage,
+  })),
+);
+const EoRecordEditPage = lazy(() =>
+  import("./pages/eo/EoRecordEditPage").then((m) => ({
+    default: m.EoRecordEditPage,
+  })),
 );
 const GoalDetailPage = lazy(() => import("./pages/admin/GoalDetailPage"));
 const GoalCreatePage = lazy(() =>
@@ -885,6 +923,31 @@ function App() {
                         path="/admin/templates/:id"
                         element={<TemplateFormPage />}
                       />
+
+                      {/* The EO record-type designer. Gated on
+                          eo:types:manage — the WRITE permission, which is
+                          what the designer exists to exercise. The catalogue
+                          READS are eo:view (Plan 3 widened them so the record
+                          forms render for a plain EO user), so this gate is
+                          strictly narrower than the API's and no page-level
+                          permission check is repeated inside the pages: one
+                          that could never be false is not a guard. */}
+                      <Route
+                        element={
+                          <PermissionRoute
+                            requiredPermissions={[PERMISSIONS.EO_TYPES_MANAGE]}
+                          />
+                        }
+                      >
+                        <Route
+                          path="/admin/eo-record-types"
+                          element={<EoTypesPage />}
+                        />
+                        <Route
+                          path="/admin/eo-record-types/:id"
+                          element={<EoTypeDesignerPage />}
+                        />
+                      </Route>
                     </Route>
                   </Route>
 
@@ -1698,6 +1761,55 @@ function App() {
                         <Route
                           path="/goals/kpi/segmentation"
                           element={<KpiSegmentationPage />}
+                        />
+                      </Route>
+                    </Route>
+                  </Route>
+
+                  {/* Executive Office routes - dedicated layout.
+                      Nested ProtectedRoute -> AdminProtectedRoute -> EoLayout:
+                      ProtectedRoute is what bootstraps the licence store, and
+                      EoLayout carries the eo_platform licence guard, since no
+                      licence-aware route component exists. Static segments are
+                      ordered before :typeKey so /eo/my-assigned is not matched
+                      as a record type. */}
+                  <Route element={<AdminProtectedRoute />}>
+                    <Route element={<EoLayout />}>
+                      <Route
+                        element={
+                          <PermissionRoute
+                            requiredPermissions={[PERMISSIONS.EO_VIEW]}
+                          />
+                        }
+                      >
+                        <Route
+                          path="/eo"
+                          element={<Navigate to="/eo/records" replace />}
+                        />
+                        <Route
+                          path="/eo/my-assigned"
+                          element={<EoRecordsPage />}
+                        />
+                        <Route path="/eo/records" element={<EoRecordsPage />} />
+                        <Route
+                          path="/eo/executive-tracker"
+                          element={<EoExecutiveTrackerPage />}
+                        />
+                        <Route
+                          path="/eo/:typeKey"
+                          element={<EoRecordsPage />}
+                        />
+                        <Route
+                          path="/eo/:typeKey/new"
+                          element={<EoRecordCreatePage />}
+                        />
+                        <Route
+                          path="/eo/:typeKey/:id"
+                          element={<EoRecordDetailPage />}
+                        />
+                        <Route
+                          path="/eo/:typeKey/:id/edit"
+                          element={<EoRecordEditPage />}
                         />
                       </Route>
                     </Route>
