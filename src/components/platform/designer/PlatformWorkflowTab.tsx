@@ -24,7 +24,7 @@ import type {
 } from "../../../types/platformRecord";
 
 const inputClass =
-  "w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none disabled:opacity-60 disabled:cursor-not-allowed";
+  "w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-ring focus:border-transparent outline-none disabled:opacity-60 disabled:cursor-not-allowed";
 
 const noop = () => undefined;
 
@@ -277,7 +277,7 @@ export const PlatformWorkflowTab: React.FC<{
               <Link
                 to={`/workflows/${recordType.workflow_id}`}
                 data-testid="platform-workflow-open-designer"
-                className="inline-flex items-center gap-1.5 text-sm text-blue-600 dark:text-blue-400 hover:underline"
+                className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline"
               >
                 {t(
                   "platform.types.workflow.openDesigner",
@@ -384,7 +384,7 @@ export const PlatformWorkflowTab: React.FC<{
             data-testid="platform-workflow-save"
             disabled={lock !== null || !dirty || update.isPending}
             onClick={save}
-            className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-2"
+            className="px-4 py-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-2"
           >
             {update.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
             {t("platform.types.workflow.save", "Save workflow")}

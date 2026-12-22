@@ -226,7 +226,7 @@ export const PERMISSIONS = {
   VIEW_ALL_CALL_LOGS: "call-logs:view_all",
   CALL_RECORDING_HISTORY: "call-recordings:history",
 
-  // Executive Office (EO) record platform.
+  // CRM record platform.
   //
   // Per-type codes ("platform:platform_directive:create") are issued dynamically by the
   // backend and are NOT enumerated here. DO NOT rebuild them at a call site:

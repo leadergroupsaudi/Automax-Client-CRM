@@ -1,7 +1,7 @@
 import type { WorkflowState, WorkflowTransition } from "./index";
 
 /**
- * Executive Office (EO) record platform types.
+ * CRM record platform types.
  *
  * Shapes here were read off the live backend (GET /api/v1/platform-records,
  * /api/v1/admin/platform-record-types[/:id/fields]) rather than inferred, because

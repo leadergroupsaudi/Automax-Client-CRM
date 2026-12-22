@@ -578,7 +578,7 @@ export function platformDocumentaDisabledMessage(
   if (!text) return null;
   return i18n.t("platform.form.storageOff", {
     defaultValue:
-      "Document storage is not set up for the Executive Office, so files cannot be attached yet.",
+      "Document storage is not set up yet, so files cannot be attached.",
   }) as string;
 }
 

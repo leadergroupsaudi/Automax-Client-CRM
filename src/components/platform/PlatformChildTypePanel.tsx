@@ -112,7 +112,7 @@ export const PlatformChildTypePanel: React.FC<PlatformChildTypePanelProps> = ({
       )}
       {childrenQuery.isLoading ? (
         <div className="flex items-center justify-center py-10">
-          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600" />
+          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary" />
         </div>
       ) : (
         <>
@@ -292,7 +292,7 @@ export const PlatformChildTypePanel: React.FC<PlatformChildTypePanelProps> = ({
                         <td className="px-4 py-3">
                           <Link
                             to={`/platform/${childType?.key ?? "records"}/${child.id}`}
-                            className="text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline tabular-nums"
+                            className="text-sm font-semibold text-primary hover:underline tabular-nums"
                           >
                             {child.reference || child.id.slice(0, 8)}
                           </Link>

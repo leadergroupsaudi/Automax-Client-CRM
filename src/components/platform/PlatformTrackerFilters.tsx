@@ -43,12 +43,12 @@ interface PlatformTrackerFiltersProps {
 }
 
 const inputClass =
-  "w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none";
+  "w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-ring focus:border-transparent outline-none";
 const labelClass =
   "block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1";
 
 /**
- * Filter bar for the Executive Tracker (GET /platform-records/tracker). Mirrors
+ * Filter bar for the follow-up tracker (GET /platform-records/tracker). Mirrors
  * PlatformRecordFilters' look; the multi-valued filters map 1:1 to the endpoint's
  * repeatable keys. Every change resets to page 1.
  */
@@ -331,7 +331,7 @@ export const PlatformTrackerFilters: React.FC<PlatformTrackerFiltersProps> = ({
           {chips.map((chip) => (
             <span
               key={chip.id}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-blue-500/10 text-blue-700 dark:text-blue-300"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary"
             >
               <span className="opacity-70">{chip.label}:</span>
               {chip.value}

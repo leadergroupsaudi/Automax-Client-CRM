@@ -62,7 +62,7 @@ const Badge: React.FC<{
   const tones = {
     slate:
       "bg-slate-500/10 text-slate-700 dark:text-slate-300 border-slate-500/30",
-    blue: "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/30",
+    blue: "bg-primary/10 text-primary border-primary/30",
     amber:
       "bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/30",
   } as const;
@@ -421,7 +421,7 @@ export const PlatformFieldsTab: React.FC<PlatformFieldsTabProps> = ({
             type="button"
             onClick={openAdd}
             data-testid="platform-add-field"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 transition-colors shrink-0"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-primary text-white hover:bg-primary/90 transition-colors shrink-0"
           >
             <Plus className="w-4 h-4" />
             {t("platform.types.field.add", "Add field")}
@@ -430,7 +430,7 @@ export const PlatformFieldsTab: React.FC<PlatformFieldsTabProps> = ({
 
         {ownQuery.isLoading ? (
           <div className="flex items-center justify-center py-10">
-            <Loader2 className="w-6 h-6 animate-spin text-blue-600" />
+            <Loader2 className="w-6 h-6 animate-spin text-primary" />
           </div>
         ) : ownQuery.isError ? (
           <div className="rounded-lg border border-red-300 dark:border-red-700/60 bg-red-50 dark:bg-red-900/20 px-4 py-3">
@@ -555,7 +555,7 @@ export const PlatformFieldsTab: React.FC<PlatformFieldsTabProps> = ({
                             )}
                             data-testid={`platform-edit-field-${field.key}`}
                             onClick={() => openEdit(field)}
-                            className="p-2 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors"
+                            className="p-2 rounded-lg text-slate-500 hover:text-primary hover:bg-primary/10/20 transition-colors"
                           >
                             <Pencil className="w-4 h-4" />
                           </button>
@@ -612,7 +612,7 @@ export const PlatformFieldsTab: React.FC<PlatformFieldsTabProps> = ({
 
         {inherited.isLoading ? (
           <div className="flex items-center justify-center py-10">
-            <Loader2 className="w-6 h-6 animate-spin text-blue-600" />
+            <Loader2 className="w-6 h-6 animate-spin text-primary" />
           </div>
         ) : inherited.fields.length === 0 ? (
           <div className="rounded-lg border border-dashed border-slate-300 dark:border-slate-600 px-4 py-8 text-center">
@@ -693,7 +693,7 @@ export const PlatformFieldsTab: React.FC<PlatformFieldsTabProps> = ({
                       <td className="px-4 py-3 align-top text-sm">
                         <Link
                           to={`/admin/platform-record-types/${owner.id}?tab=fields`}
-                          className="font-mono text-blue-600 dark:text-blue-400 hover:underline"
+                          className="font-mono text-primary hover:underline"
                         >
                           {owner.key}
                         </Link>

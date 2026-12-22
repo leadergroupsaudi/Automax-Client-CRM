@@ -53,7 +53,7 @@ export const PlatformExecutiveTrackerPage: React.FC = () => {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-            {t("platform.tracker.title", "Executive Tracker")}
+            {t("platform.tracker.title", "Follow-ups")}
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
             {t(

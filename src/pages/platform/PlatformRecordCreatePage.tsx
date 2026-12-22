@@ -192,7 +192,7 @@ export const PlatformRecordCreatePage: React.FC = () => {
   if (typesQuery.isLoading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
       </div>
     );
   }
@@ -277,13 +277,13 @@ export const PlatformRecordCreatePage: React.FC = () => {
       </div>
 
       {hasParent && (
-        <div className="rounded-xl border border-blue-300 dark:border-blue-700/60 bg-blue-50 dark:bg-blue-900/20 p-4">
+        <div className="rounded-xl border border-primary/40/60 bg-primary/10/20 p-4">
           <div className="flex items-start gap-3">
             <Link2
-              className="w-5 h-5 mt-0.5 text-blue-600 dark:text-blue-400 flex-shrink-0"
+              className="w-5 h-5 mt-0.5 text-primary flex-shrink-0"
               aria-hidden="true"
             />
-            <p className="text-sm text-blue-800 dark:text-blue-300">
+            <p className="text-sm text-primary dark:text-primary">
               {t("platform.create.underParent", {
                 reference: parentRecord?.reference || parentId,
                 defaultValue:

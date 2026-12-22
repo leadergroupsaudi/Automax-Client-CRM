@@ -32,12 +32,12 @@ import ThemeToggle from "../common/ThemeToggle";
 import { NotificationBell } from "../common/NotificationBell";
 
 /**
- * Shell for the Executive Office module, modelled on GoalLayout.
+ * Shell for the record platform module, modelled on GoalLayout.
  *
  * It also carries the module's LICENCE guard. There is no license-aware route
  * component in this app — isFeatureLicensed is consulted only by DashboardPage
  * and AdminLayout — so without the check below a user holding `platform:view` but no
- * `platform_platform` licence could deep-link to /platform and sit in front of a shell
+ * `platform_engine` licence could deep-link to /platform and sit in front of a shell
  * whose every API call 403s. The check waits for `hasLicense` so it cannot
  * bounce a legitimate user during the licence store's first load.
  */
@@ -127,7 +127,7 @@ export const PlatformLayout: React.FC = () => {
   const navLinkClass = (isActive: boolean) =>
     `group relative flex items-center ${collapsed ? "justify-center" : ""} px-3 py-2.5 rounded-xl transition-all duration-200 ${
       isActive
-        ? "bg-gradient-to-r from-primary to-accent text-white shadow-lg shadow-blue-500/20"
+        ? "bg-linear-to-r rtl:bg-linear-to-l from-primary to-accent text-white shadow-lg shadow-primary/20"
         : "text-slate-400 hover:text-white hover:bg-white/5"
     }`;
 
@@ -178,7 +178,7 @@ export const PlatformLayout: React.FC = () => {
       <nav className="flex-1 py-6 px-3 overflow-y-auto">
         {!collapsed && (
           <p className="px-3 mb-3 text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
-            {t("platform.nav.section", "Executive Office")}
+            {t("platform.nav.section", "Sales")}
           </p>
         )}
         <div className="space-y-1">
@@ -195,7 +195,7 @@ export const PlatformLayout: React.FC = () => {
           )}
           {navItem(
             "/platform/executive-tracker",
-            t("platform.nav.executiveTracker", "Executive Tracker"),
+            t("platform.nav.executiveTracker", "Follow-ups"),
             LineChart,
             true,
           )}
@@ -205,7 +205,7 @@ export const PlatformLayout: React.FC = () => {
           <>
             {!collapsed && (
               <p className="px-3 mt-6 mb-3 text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
-                {t("platform.nav.recordTypes", "Registers")}
+                {t("platform.nav.recordTypes", "Records")}
               </p>
             )}
             <div className="space-y-1 mt-2">
@@ -234,7 +234,7 @@ export const PlatformLayout: React.FC = () => {
   );
 
   // Licence guard — see the component doc comment.
-  if (hasLicense && !isSuperAdmin && !isFeatureLicensed("platform_platform")) {
+  if (hasLicense && !isSuperAdmin && !isFeatureLicensed("platform_engine")) {
     return <Navigate to="/dashboard" replace />;
   }
 
@@ -295,7 +295,7 @@ export const PlatformLayout: React.FC = () => {
               className="hidden sm:flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200"
             >
               <Briefcase className="w-4 h-4" />
-              {t("platform.nav.section", "Executive Office")}
+              {t("platform.nav.section", "Sales")}
             </Link>
           </div>
 
@@ -319,7 +319,7 @@ export const PlatformLayout: React.FC = () => {
                       onClick={() => handleLanguageChange(lang.code)}
                       className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm transition-colors ${
                         currentLang === lang.code
-                          ? "bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-300"
+                          ? "bg-primary/10/20 text-primary"
                           : "text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/60"
                       }`}
                     >

@@ -6493,23 +6493,22 @@
       "suggestScope": "Scope or plan changed",
       "suggestDeadline": "Deadline adjusted"
     },
-    "title": "Executive Office register",
-    "subtitle": "Directives, correspondence and executive records",
+    "title": "All records",
+    "subtitle": "Leads, accounts, contacts, deals and tasks",
     "myAssignedTitle": "My assigned records",
     "newRecord": "New record",
-    "registerDirective": "Register",
     "empty": "No records yet",
     "emptyHint": "Adjust the filters, or create the first record.",
-    "failedToLoad": "Could not load the register",
+    "failedToLoad": "Could not load the records",
     "unexpectedError": "An unexpected error occurred",
     "pageOf": "Page {{current}} of {{total}}",
     "nav": {
-      "section": "Executive Office",
+      "section": "Sales",
       "myAssigned": "My assigned",
       "allRecords": "All records",
-      "executiveTracker": "Executive Tracker",
-      "recordTypes": "Registers",
-      "noRegisters": "No registers have been granted to you. Ask an administrator for access to a record type."
+      "executiveTracker": "Follow-ups",
+      "recordTypes": "Records",
+      "noRegisters": "No record types have been granted to you. Ask an administrator for access to one."
     },
     "tracker": {
       "title": "Execution tracker",
@@ -6568,7 +6567,7 @@
       "lateReasonRequired": "This item is past its due date. Give the reason for the delay.",
       "lateActionRequired": "This item is past its due date. Give the corrective action: what will be done to finish it.",
       "carriedOverFrom": "Carried over from {{reference}} — read only",
-      "carriedOver": "Carried over from the directive — read only",
+      "carriedOver": "Carried over from the linked record — read only",
       "selectBodyFirst": "Select the organizational unit first",
       "noUsersInBody": "No users belong to the selected organizational unit.",
       "hijriDate": "Hijri date",
@@ -6625,7 +6624,7 @@
     },
     "file": {
       "saveFirst": "Save the record first — files can be attached from the record once it exists.",
-      "storageOff": "Document storage is not set up for the Executive Office, so files cannot be attached yet.",
+      "storageOff": "Document storage is not set up yet, so files cannot be attached.",
       "hintSingle": "One file is filed on this record.",
       "hintMulti": "Each file is filed on this record.",
       "retryHint": "Try again if this has been fixed.",
@@ -6758,7 +6757,7 @@
         "children": "Children",
         "hierarchy": "Hierarchy",
         "history": "History",
-        "tracker": "Executive Tracker",
+        "tracker": "Follow-ups",
         "attachments": "Attachments"
       },
       "childrenPageOf": "Page {{current}} of {{total}}",
@@ -6856,27 +6855,27 @@
       "refusedHeading": "The record did not move"
     },
     "dashboard": {
-      "title": "Executive Office",
-      "subtitle": "Correspondence & directives",
-      "description": "Track directives, memos and executive records"
+      "title": "All records",
+      "subtitle": "Across every object",
+      "description": "Every lead, account, contact, deal and task in one list"
     },
-    "noTypeAccess": "This register is not available to you",
-    "noTypeAccessHint": "You hold access to the Executive Office, but not to this record type. Ask an administrator to grant it.",
+    "noTypeAccess": "This record type is not available to you",
+    "noTypeAccessHint": "You hold CRM access, but not to this record type. Ask an administrator to grant it.",
     "types": {
       "navLabel": "EO record types",
       "title": "EO record types",
-      "subtitle": "Define the registers the Executive Office keeps, and the fields each one carries.",
+      "subtitle": "Define the record types the CRM keeps, and the fields each one carries.",
       "new": "New record type",
-      "newHint": "The type appears in the Executive Office at once — no restart. Its fields are added next, in the designer.",
+      "newHint": "The type appears in the CRM at once — no restart. Its fields are added next, in the designer.",
       "create": "Create record type",
       "created": "Record type created",
       "createFailed": "Could not create that record type",
       "failedToLoad": "Could not load the record types",
       "notFound": "That record type does not exist.",
       "empty": "No record types are configured",
-      "emptyHint": "Create one to open its first register.",
+      "emptyHint": "Create one to open its first list of records.",
       "abstract": "Abstract",
-      "concrete": "Register",
+      "concrete": "Keeps records",
       "inactive": "Inactive",
       "open": "Open designer",
       "recordsUnknown": "—",
@@ -6897,12 +6896,12 @@
       },
       "fields": {
         "key": "Key",
-        "keyHint": "Used in the register URL and in the per-type permission codes. It cannot be changed once records exist.",
+        "keyHint": "Used in the record list URL and in the per-type permission codes. It cannot be changed once records exist.",
         "name": "Name",
         "nameAr": "Name (Arabic)",
         "parent": "Inherits from",
         "noParent": "Nothing",
-        "isAbstract": "Abstract — holds fields for other types to inherit, and keeps no register of its own",
+        "isAbstract": "Abstract — holds fields for other types to inherit, and keeps no records of its own",
         "referenceMode": "Reference mode",
         "referencePrefix": "Reference prefix",
         "referencePattern": "Reference pattern",
@@ -6926,7 +6925,7 @@
         "linksPending": "The link-type editor is not built yet.",
         "workflow": "Workflow"
       },
-      "countsNarrowed": "Record counts are taken from your own view of the registers and may be lower than what the server holds. The server, not this count, decides whether an edit is refused.",
+      "countsNarrowed": "Record counts are taken from your own view and may be lower than what the server holds. The server, not this count, decides whether an edit is refused.",
       "countsUnreadable": "Some record counts could not be read and are shown as —. Treat a missing count as unknown, not as zero.",
       "field": {
         "ownTitle": "Fields of this type",
@@ -6971,7 +6970,7 @@
         "removeOption": "Remove option",
         "targetType": "Target record type",
         "targetAny": "Any record type — not narrowed",
-        "targetHint": "Left as any type, the record picker searches every register and names each result's type. Narrowing it is a deliberate choice, not a requirement.",
+        "targetHint": "Left as any type, the record picker searches every record type and names each result's type. Narrowing it is a deliberate choice, not a requirement.",
         "showRawConfig": "Raw configuration (JSON)",
         "hideRawConfig": "Hide raw configuration",
         "rawConfigHint": "Stored on the field as-is. Nothing in the record forms reads it yet.",
@@ -6980,11 +6979,11 @@
         "requiredMode": "Required",
         "provenance": "Filled by",
         "requiredRule": "Rule",
-        "requiredRuleHint": "A formula over the record's other fields, for example: directive_origin in [\"correspondence\", \"official_visit\"]",
+        "requiredRuleHint": "A formula over the record's other fields, for example: deal_type in [\"new\", \"upsell\"]",
         "requiredAtStates": "Required at states",
         "noWorkflow": "This record type has no workflow, so it has no states to require a field at. A type created in this designer has none until one is set on the Workflow tab.",
         "statesLoading": "Reading this record type's workflow states…",
-        "statesForbidden": "This record type's workflow states could not be read — listing them needs the workflows permission, which the Executive Office does not imply.",
+        "statesForbidden": "This record type's workflow states could not be read — listing them needs the workflows permission, which CRM access does not imply.",
         "statesEmpty": "This record type's workflow declares no states.",
         "statesUnavailable": "This record type's workflow states could not be read.",
         "formula": "Formula",
@@ -6995,7 +6994,7 @@
         "neverLocked": "Never locked",
         "helpText": "Help text",
         "helpTextAr": "Help text (Arabic)",
-        "isIndexed": "Indexed — searchable and filterable in the register",
+        "isIndexed": "Indexed — searchable and filterable in the list",
         "overrides": "Overrides {{owner}}",
         "overridesHint": "This key is also declared by {{owner}}. This definition replaces it, in that type's position on every form.",
         "replacedHere": "Replaced by this type's own definition",
@@ -7128,8 +7127,8 @@
         "lockRecords_one": "This record type and the types beneath it hold {{count}} record. A workflow cannot be changed while any exist.",
         "lockRecords_other": "This record type and the types beneath it hold {{count}} records. A workflow cannot be changed while any exist.",
         "cautionUnreadable": "Some record counts could not be read, so this record type cannot be confirmed empty from here. You can still save: the server counts the whole subtree as an administrator and will refuse the change, giving its reason, if any records exist.",
-        "cautionUnknown": "This record type has no register of its own to count, so it cannot be confirmed empty from here. You can still save: the server counts the whole subtree as an administrator and will refuse the change, giving its reason, if any records exist.",
-        "cautionNarrowed": "Your count of records is taken from your own view of the registers and may be lower than what the server holds, so this record type cannot be confirmed empty from here. You can still save: the server counts the whole subtree as an administrator and will refuse the change, giving its reason, if any records exist."
+        "cautionUnknown": "This record type keeps no records of its own to count, so it cannot be confirmed empty from here. You can still save: the server counts the whole subtree as an administrator and will refuse the change, giving its reason, if any records exist.",
+        "cautionNarrowed": "Your count of records is taken from your own view and may be lower than what the server holds, so this record type cannot be confirmed empty from here. You can still save: the server counts the whole subtree as an administrator and will refuse the change, giving its reason, if any records exist."
       },
       "countsPending": "Checking whether this record type holds records. Until that finishes, treat it as holding some.",
       "refusal": {
@@ -7154,7 +7153,7 @@
         "base": {
           "workflow": "Changing the workflow from {{from}} to {{to}} is destructive: every existing record's state belongs to the old workflow, and no transition runs from a state the new workflow does not contain",
           "parent_type": "Changing the parent type from {{from}} to {{to}} is destructive: effective fields are resolved from the ancestor chain when records are read, so stored values can lose the definitions that give them meaning",
-          "key": "Changing the key “{{from}}” to “{{to}}” is destructive: the key identifies this type to the reference prefix it owns, to every formula that names it, and to its three per-type permission codes. Saving writes the codes for “{{to}}” and leaves the codes of “{{from}}” and every role grant on them behind, so a role holding them loses this register and renaming back is refused",
+          "key": "Changing the key “{{from}}” to “{{to}}” is destructive: the key identifies this type to the reference prefix it owns, to every formula that names it, and to its three per-type permission codes. Saving writes the codes for “{{to}}” and leaves the codes of “{{from}}” and every role grant on them behind, so a role holding them loses this record type and renaming back is refused",
           "key_abstract": "Changing the key “{{from}}” to “{{to}}” is destructive: the key identifies this type to the reference prefix it owns and to every formula that names it",
           "abstract": "Making the record type “{{type}}” abstract is destructive: an abstract type holds no records of its own, and this one already has some",
           "reference_prefix": "Changing the reference prefix “{{from}}” to “{{to}}” is destructive: existing references were issued under the old prefix",
@@ -7240,6 +7239,41 @@
       "always": "Always",
       "conditional": "Conditional",
       "at_state": "At states"
+    }
+  },
+  "crm": {
+    "leads": {
+      "title": "Leads",
+      "subtitle": "Top of the funnel",
+      "description": "Capture, qualify and convert new business"
+    },
+    "accounts": {
+      "title": "Accounts",
+      "subtitle": "Customer companies",
+      "description": "Companies you sell to, and who sits under whom"
+    },
+    "contacts": {
+      "title": "Contacts",
+      "subtitle": "People",
+      "description": "The people at those companies and how to reach them"
+    },
+    "deals": {
+      "title": "Deals",
+      "subtitle": "Pipeline",
+      "description": "Open business by stage, value and close date"
+    },
+    "tasks": {
+      "title": "Tasks",
+      "subtitle": "Follow-ups",
+      "description": "Calls, meetings and follow-ups due on your records"
+    },
+    "workflows": {
+      "subtitle": "Stages and approvals",
+      "description": "Pipelines, stage gates and approval rules"
+    },
+    "admin": {
+      "subtitle": "Objects, fields and users",
+      "description": "Shape records and fields, and manage who may do what"
     }
   }
 }

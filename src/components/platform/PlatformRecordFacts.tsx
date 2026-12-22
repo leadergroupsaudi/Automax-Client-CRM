@@ -104,7 +104,7 @@ const BranchChip: React.FC<{
     return (
       <Link
         to={`/platform/${typeKey}/${probe.record.id}`}
-        className={`${base} border-amber-300 dark:border-amber-600/50 text-blue-700 dark:text-blue-300 hover:underline`}
+        className={`${base} border-amber-300 dark:border-amber-600/50 text-primary hover:underline`}
       >
         <bdi>{label}</bdi>
       </Link>

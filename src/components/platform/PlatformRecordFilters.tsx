@@ -20,7 +20,7 @@ interface PlatformRecordFiltersProps {
 const PRIORITIES = ["normal", "high", "urgent"];
 
 const inputClass =
-  "w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none";
+  "w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-ring focus:border-transparent outline-none";
 
 export const PlatformRecordFilters: React.FC<PlatformRecordFiltersProps> = ({
   filters,
@@ -188,7 +188,7 @@ export const PlatformRecordFilters: React.FC<PlatformRecordFiltersProps> = ({
           {activeChips.map((chip) => (
             <span
               key={String(chip.key)}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-blue-500/10 text-blue-700 dark:text-blue-300"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary"
             >
               <span className="opacity-70">{chip.label}:</span>
               {chip.value}

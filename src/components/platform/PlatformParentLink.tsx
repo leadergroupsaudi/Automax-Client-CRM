@@ -81,7 +81,7 @@ export const PlatformParentLink: React.FC<PlatformParentLinkProps> = ({
     body = parentTypeKey ? (
       <Link
         to={`/platform/${parentTypeKey}/${parent.id}`}
-        className="text-blue-600 dark:text-blue-400 hover:underline"
+        className="text-primary hover:underline"
       >
         {inner}
       </Link>

@@ -189,7 +189,7 @@ export const PlatformRecordsPage: React.FC = () => {
       routeType.name
     : isMyAssigned
       ? t("platform.myAssignedTitle", "My assigned records")
-      : t("platform.title", "Executive Office register");
+      : t("platform.title", "All records");
 
   const formatDate = (v?: string | null) =>
     v
@@ -258,7 +258,7 @@ export const PlatformRecordsPage: React.FC = () => {
               <p className="mt-1 text-sm text-amber-700 dark:text-amber-400">
                 {t(
                   "platform.noTypeAccessHint",
-                  "You hold access to the Executive Office, but not to this record type. Ask an administrator to grant it.",
+                  "You hold CRM access, but not to this record type. Ask an administrator to grant it.",
                 )}
               </p>
             </div>
@@ -324,12 +324,10 @@ export const PlatformRecordsPage: React.FC = () => {
         {canCreate && routeType && (
           <Link
             to={`/platform/${routeType.key}/new`}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg text-sm font-medium transition-colors"
           >
             <Plus className="w-4 h-4" />
-            {routeType.key === "platform_directive"
-              ? t("platform.registerDirective", "Register")
-              : t("platform.newRecord", "New record")}
+            {t("platform.newRecord", "New record")}
           </Link>
         )}
       </div>
@@ -346,7 +344,7 @@ export const PlatformRecordsPage: React.FC = () => {
       <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 overflow-hidden">
         {isLoading ? (
           <div className="flex items-center justify-center py-20">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
           </div>
         ) : records.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20">
@@ -417,13 +415,13 @@ export const PlatformRecordsPage: React.FC = () => {
                         tabIndex={0}
                         onClick={(e) => openRow(e, rec)}
                         onKeyDown={(e) => rowKeyDown(e, rec)}
-                        className="cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-500 border-b border-slate-100 dark:border-slate-700/30 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
+                        className="cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring border-b border-slate-100 dark:border-slate-700/30 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
                       >
                         <td className="px-6 py-4">
                           <Link
                             to={detailPath(rec)}
                             tabIndex={-1}
-                            className="text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline tabular-nums"
+                            className="text-sm font-semibold text-primary hover:underline tabular-nums"
                           >
                             {rec.reference || rec.id.slice(0, 8)}
                           </Link>

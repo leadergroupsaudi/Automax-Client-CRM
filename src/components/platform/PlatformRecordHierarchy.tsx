@@ -92,7 +92,7 @@ const TreeRow: React.FC<{
               ) : (
                 <Link
                   to={`/platform/${node.record_type_key}/${node.id}`}
-                  className="text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline tabular-nums"
+                  className="text-sm font-semibold text-primary hover:underline tabular-nums"
                 >
                   {node.reference || node.id.slice(0, 8)}
                 </Link>
@@ -155,7 +155,7 @@ export const PlatformRecordHierarchy: React.FC<
   if (treeQuery.isLoading) {
     return (
       <div className="flex items-center justify-center py-10">
-        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600" />
+        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary" />
       </div>
     );
   }

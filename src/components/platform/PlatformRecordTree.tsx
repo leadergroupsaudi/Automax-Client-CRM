@@ -110,7 +110,7 @@ const TreeNode: React.FC<{ node: PlatformTreeNode; isRoot?: boolean }> = ({
           <div className="flex flex-wrap items-baseline gap-2">
             <Link
               to={`/platform/${node.record_type_key}/${node.id}`}
-              className="text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline"
+              className="text-sm font-medium text-primary hover:underline"
             >
               {node.reference}
             </Link>

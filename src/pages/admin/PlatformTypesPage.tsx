@@ -35,7 +35,7 @@ import type {
 } from "../../types/platformRecord";
 
 const inputClass =
-  "w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none";
+  "w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-ring focus:border-transparent outline-none";
 
 const thClass =
   "px-6 py-3 ltr:text-left rtl:text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider";
@@ -236,7 +236,7 @@ export const PlatformTypesPage: React.FC = () => {
         </div>
         <button
           onClick={() => setShowCreate(true)}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg text-sm font-medium transition-colors"
         >
           <Plus className="w-4 h-4" />
           {t("platform.types.new", "New record type")}
@@ -272,7 +272,7 @@ export const PlatformTypesPage: React.FC = () => {
       <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 overflow-hidden">
         {typesQuery.isLoading ? (
           <div className="flex items-center justify-center py-20">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
           </div>
         ) : ordered.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20">
@@ -325,7 +325,7 @@ export const PlatformTypesPage: React.FC = () => {
                       <td className="px-6 py-4">
                         <Link
                           to={`/admin/platform-record-types/${rt.id}`}
-                          className="text-sm font-medium font-mono text-blue-600 dark:text-blue-400 hover:underline"
+                          className="text-sm font-medium font-mono text-primary hover:underline"
                         >
                           {rt.key}
                         </Link>
@@ -521,7 +521,7 @@ export const PlatformTypesPage: React.FC = () => {
                 <label className="inline-flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
                   <input
                     type="checkbox"
-                    className="rounded border-slate-300 dark:border-slate-600 text-blue-600 focus:ring-blue-500"
+                    className="rounded border-slate-300 dark:border-slate-600 text-primary focus:ring-ring"
                     checked={form.is_abstract}
                     onChange={(e) =>
                       handleChange("is_abstract", e.target.checked)
@@ -635,7 +635,7 @@ export const PlatformTypesPage: React.FC = () => {
             <button
               type="submit"
               disabled={createType.isPending}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white rounded-lg text-sm font-medium transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary/90 disabled:opacity-60 text-white rounded-lg text-sm font-medium transition-colors"
             >
               {createType.isPending && (
                 <Loader2 className="w-4 h-4 animate-spin" />

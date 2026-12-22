@@ -57,7 +57,7 @@ const TONES = {
     dot: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300",
   },
   moved: {
-    dot: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300",
+    dot: "bg-primary/10 text-primary dark:bg-primary/10/40 dark:text-primary",
   },
   edited: {
     dot: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300",
@@ -85,7 +85,7 @@ const StatePill: React.FC<{ strong?: boolean; children: React.ReactNode }> = ({
   <bdi
     className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
       strong
-        ? "bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200"
+        ? "bg-primary/10 text-primary dark:bg-primary/10/40 dark:text-primary"
         : "bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-200"
     }`}
   >
@@ -154,7 +154,7 @@ export const PlatformRecordHistory: React.FC<PlatformRecordHistoryProps> = ({
   if (query.isLoading) {
     return (
       <div className="flex items-center justify-center py-10">
-        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600" />
+        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary" />
       </div>
     );
   }
@@ -380,7 +380,7 @@ export const PlatformRecordHistory: React.FC<PlatformRecordHistoryProps> = ({
                           "platform.detail.history.tagComment",
                           "Comment",
                         ),
-                        cls: "bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200",
+                        cls: "bg-primary/10 text-primary dark:bg-primary/10/40 dark:text-primary",
                       };
               const summary =
                 step.kind === "created"
@@ -435,7 +435,7 @@ export const PlatformRecordHistory: React.FC<PlatformRecordHistoryProps> = ({
                           <span
                             className={`flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${
                               actor.kind === "person"
-                                ? "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-200"
+                                ? "bg-primary/10 text-primary dark:bg-primary/10/40 dark:text-primary"
                                 : "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300"
                             }`}
                             aria-hidden="true"

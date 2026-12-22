@@ -443,10 +443,9 @@ export const PlatformTransitionModal: React.FC<
         "border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-400 hover:border-amber-300 dark:hover:border-amber-700",
     },
     blue: {
-      selected:
-        "border-blue-500 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300",
+      selected: "border-primary bg-primary/10/20 text-primary",
       default:
-        "border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-400 hover:border-blue-300 dark:hover:border-blue-700",
+        "border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-400 hover:border-primary/40 dark:hover:border-primary",
     },
   };
 
@@ -509,7 +508,7 @@ export const PlatformTransitionModal: React.FC<
                 <div
                   role="status"
                   aria-label={t("common.loading", "Loading")}
-                  className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"
+                  className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary"
                 />
               </div>
             ) : transitionsQuery.isError ? (
@@ -676,7 +675,7 @@ export const PlatformTransitionModal: React.FC<
                     onChange={(e) => setComment(e.target.value)}
                     required={commentRequired}
                     rows={3}
-                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none resize-none"
+                    className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-ring focus:border-transparent outline-none resize-none"
                     placeholder={t(
                       "platform.transition.commentPlaceholder",
                       "Why is the record moving?",
@@ -867,7 +866,7 @@ export const PlatformTransitionModal: React.FC<
                   executeTransition.isPending ||
                   (commentRequired && !comment.trim())
                 }
-                className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {executeTransition.isPending && (
                   <Loader2 className="w-4 h-4 animate-spin" />

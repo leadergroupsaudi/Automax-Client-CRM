@@ -226,7 +226,7 @@ export const PlatformRecordDetailPage: React.FC = () => {
   if (recordQuery.isLoading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
       </div>
     );
   }
@@ -261,7 +261,7 @@ export const PlatformRecordDetailPage: React.FC = () => {
   const tabClass = (key: TabKey) =>
     `px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
       tab === key
-        ? "border-blue-600 text-blue-600 dark:text-blue-400"
+        ? "border-primary text-primary"
         : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
     }`;
 
@@ -279,7 +279,7 @@ export const PlatformRecordDetailPage: React.FC = () => {
                 recordType as unknown as Record<string, unknown>,
                 "name",
               ) || recordType.name
-            : t("platform.title", "Executive Office register")}
+            : t("platform.title", "All records")}
         </Link>
       </div>
 
@@ -339,7 +339,7 @@ export const PlatformRecordDetailPage: React.FC = () => {
                     onClick={() => setShowTransitions(true)}
                     className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                       runnableCount > 0
-                        ? "bg-blue-600 hover:bg-blue-700 text-white"
+                        ? "bg-primary hover:bg-primary/90 text-primary-foreground"
                         : "border border-slate-500 dark:border-slate-500 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700"
                     }`}
                   >
@@ -458,7 +458,7 @@ export const PlatformRecordDetailPage: React.FC = () => {
             onClick={() => setTab("tracker")}
             className={tabClass("tracker")}
           >
-            {t("platform.detail.tabs.tracker", "Executive Tracker")}
+            {t("platform.detail.tabs.tracker", "Follow-ups")}
           </button>
         </div>
 

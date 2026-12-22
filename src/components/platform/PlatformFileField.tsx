@@ -479,7 +479,7 @@ export const PlatformFileField: React.FC<PlatformFileFieldProps> = ({
                 <p className="text-sm font-medium text-amber-800 dark:text-amber-300">
                   {t(
                     "platform.file.storageOff",
-                    "Document storage is not set up for the Executive Office, so files cannot be attached yet.",
+                    "Document storage is not set up yet, so files cannot be attached.",
                   )}
                 </p>
                 {documenta.message && (

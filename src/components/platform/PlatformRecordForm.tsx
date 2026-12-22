@@ -462,7 +462,7 @@ export const PlatformRecordForm: React.FC<PlatformRecordFormProps> = ({
   if (isLoading || !form) {
     return (
       <div className="flex items-center justify-center py-20">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
       </div>
     );
   }
@@ -559,8 +559,8 @@ export const PlatformRecordForm: React.FC<PlatformRecordFormProps> = ({
       )}
 
       {lockedFields.length > 0 && (
-        <div className="rounded-xl border-2 border-blue-200 dark:border-blue-800/60 bg-blue-50 dark:bg-blue-950/30 p-6">
-          <div className="flex items-center gap-2 mb-4 text-sm font-semibold uppercase tracking-wide text-blue-700 dark:text-blue-300">
+        <div className="rounded-xl border-2 border-primary/30/60 bg-primary/5/30 p-6">
+          <div className="flex items-center gap-2 mb-4 text-sm font-semibold uppercase tracking-wide text-primary">
             <Lock className="w-4 h-4" aria-hidden="true" />
             {parentRecord?.reference
               ? t("platform.form.carriedOverFrom", {
@@ -598,7 +598,7 @@ export const PlatformRecordForm: React.FC<PlatformRecordFormProps> = ({
         <button
           type="submit"
           disabled={isSubmitting}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="inline-flex items-center gap-2 px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {isSubmitting ? (
             <Loader2 className="w-4 h-4 animate-spin" />

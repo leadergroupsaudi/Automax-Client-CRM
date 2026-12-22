@@ -46,7 +46,7 @@ import type {
 } from "../../../types/platformRecord";
 
 const inputClass =
-  "w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none";
+  "w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-ring focus:border-transparent outline-none";
 const labelClass =
   "block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5";
 const thClass =
@@ -72,7 +72,7 @@ const Pill: React.FC<{
   const tones = {
     slate:
       "bg-slate-500/10 text-slate-700 dark:text-slate-300 border-slate-500/30",
-    blue: "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/30",
+    blue: "bg-primary/10 text-primary border-primary/30",
     amber:
       "bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/30",
   } as const;
@@ -100,8 +100,8 @@ const Switch: React.FC<{
       aria-label={label}
       data-testid={testId}
       onClick={() => onChange(!checked)}
-      className={`relative mt-0.5 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500/40 ${
-        checked ? "bg-blue-600" : "bg-slate-300 dark:bg-slate-600"
+      className={`relative mt-0.5 inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-ring/40 ${
+        checked ? "bg-primary" : "bg-slate-300 dark:bg-slate-600"
       }`}
     >
       <span
@@ -559,7 +559,7 @@ const LinkTypeEditor: React.FC<EditorProps> = ({
           onClick={submit}
           disabled={isSaving}
           data-testid="platform-link-save"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-60 transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-primary text-white hover:bg-primary/90 disabled:opacity-60 transition-colors"
         >
           {isSaving && <Loader2 className="w-4 h-4 animate-spin" />}
           {t("common.save", "Save")}
@@ -760,7 +760,7 @@ export const PlatformLinksTab: React.FC<PlatformLinksTabProps> = ({
             setEditing({ initial: emptyEoLinkTypeRequest(recordType.id) });
           }}
           data-testid="platform-add-link"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 transition-colors shrink-0"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-primary text-white hover:bg-primary/90 transition-colors shrink-0"
         >
           <Plus className="w-4 h-4" />
           {t("platform.types.link.add", "Add link type")}
@@ -769,7 +769,7 @@ export const PlatformLinksTab: React.FC<PlatformLinksTabProps> = ({
 
       {query.isLoading ? (
         <div className="flex items-center justify-center py-10">
-          <Loader2 className="w-6 h-6 animate-spin text-blue-600" />
+          <Loader2 className="w-6 h-6 animate-spin text-primary" />
         </div>
       ) : query.isError ? (
         <div className="rounded-lg border border-red-300 dark:border-red-700/60 bg-red-50 dark:bg-red-900/20 px-4 py-3">
@@ -872,7 +872,7 @@ export const PlatformLinksTab: React.FC<PlatformLinksTabProps> = ({
                               id: lt.id,
                             });
                           }}
-                          className="p-2 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-slate-100 dark:hover:bg-slate-700/60"
+                          className="p-2 rounded-lg text-slate-500 hover:text-primary hover:bg-slate-100 dark:hover:bg-slate-700/60"
                         >
                           <Pencil className="w-4 h-4" />
                         </button>

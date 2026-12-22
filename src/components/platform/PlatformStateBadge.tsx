@@ -56,8 +56,8 @@ export const PlatformStateBadge: React.FC<PlatformStateBadgeProps> = ({
       dot: "bg-rose-500",
     },
     normal: {
-      pill: "text-blue-700 border-blue-600/40 bg-blue-500/10 dark:text-blue-300 dark:border-blue-400/40",
-      dot: "bg-blue-500",
+      pill: "text-primary border-primary/40 bg-primary/10 dark:text-primary dark:border-primary/60/40",
+      dot: "bg-primary",
     },
   };
   const tone = byType[state.state_type] ?? byType.normal;

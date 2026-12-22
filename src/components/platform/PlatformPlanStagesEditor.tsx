@@ -73,7 +73,7 @@ export const PlatformPlanStagesEditor: React.FC<
         className={`overflow-x-auto rounded-lg border ${error ? "border-red-400" : "border-[hsl(var(--border))]"}`}
       >
         <table className="w-full text-sm">
-          <thead className="bg-blue-900 text-white">
+          <thead className="bg-primary/10 text-white">
             <tr>
               <th className="px-3 py-2 text-start font-medium min-w-[180px]">
                 {t("platform.plan.stages.name", "Stage name")}
@@ -172,7 +172,7 @@ export const PlatformPlanStagesEditor: React.FC<
                   type="button"
                   onClick={() => onChange([...rows, emptyStageRow()])}
                   disabled={disabled}
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:text-primary disabled:opacity-50"
                 >
                   <Plus className="w-4 h-4" />
                   {t("platform.plan.stages.add", "Add stage")}
@@ -183,10 +183,7 @@ export const PlatformPlanStagesEditor: React.FC<
               <td className="px-3 py-2 font-semibold">
                 {t("platform.plan.stages.total", "Total duration")}
               </td>
-              <td
-                colSpan={4}
-                className="px-3 py-2 font-semibold text-blue-600 dark:text-blue-400"
-              >
+              <td colSpan={4} className="px-3 py-2 font-semibold text-primary">
                 {t("platform.plan.stages.weeksValue", {
                   count: totalWeeks,
                   defaultValue: "{{count}} weeks",
