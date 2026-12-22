@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { EoFilePreviewFrame } from "@/components/eo/EoFileField";
+import { PlatformFilePreviewFrame } from "@/components/platform/PlatformFileField";
 import { useParams, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -318,7 +318,7 @@ export const OperationalObjectiveDetailPage: React.FC = () => {
             downloadPending={downloadEvidence.isPending}
           />
           {viewEvidence.preview && (
-            <EoFilePreviewFrame
+            <PlatformFilePreviewFrame
               preview={viewEvidence.preview}
               onClose={viewEvidence.closePreview}
             />

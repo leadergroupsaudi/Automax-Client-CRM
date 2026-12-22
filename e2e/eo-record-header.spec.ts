@@ -30,7 +30,7 @@ import type { APIRequestContext, Page } from "@playwright/test";
  *  this repository (no credential belongs in a tracked file), so the default
  *  suite exercises the RENDERING of the refusal.
  *
- *  DRIVEN, in the `eo-restricted` project: the refusal itself. With a real
+ *  DRIVEN, in the `platform-restricted` project: the refusal itself. With a real
  *  §7.11 officer supplied by environment, the 403 is the server's and is
  *  asserted on the wire before the header is read. See `e2e/README.md`.
  */
@@ -38,7 +38,7 @@ import type { APIRequestContext, Page } from "@playwright/test";
 const API = "http://localhost:8080/api/v1";
 
 /** @see playwright.config.ts — tagged out of the default run. */
-const EO_RESTRICTED = "@eo-restricted";
+const EO_RESTRICTED = "@platform-restricted";
 
 const RESTRICTED_PROVISIONING = [
   "EO_RESTRICTED_EMAIL and EO_RESTRICTED_PASSWORD are not both set.",
@@ -94,7 +94,7 @@ async function discoverFresh(request: APIRequestContext): Promise<Discovered> {
   const jwt = await token(request);
   const headers = { Authorization: `Bearer ${jwt}` };
 
-  const typesRes = await request.get(`${API}/admin/eo-record-types`, {
+  const typesRes = await request.get(`${API}/admin/platform-record-types`, {
     headers,
   });
   expect(typesRes.ok()).toBeTruthy();
@@ -104,7 +104,7 @@ async function discoverFresh(request: APIRequestContext): Promise<Discovered> {
     ),
   ) as Map<string, string>;
 
-  const recordsRes = await request.get(`${API}/eo-records?limit=100`, {
+  const recordsRes = await request.get(`${API}/platform-records?limit=100`, {
     headers,
   });
   expect(recordsRes.ok()).toBeTruthy();
@@ -162,7 +162,7 @@ async function discoverFresh(request: APIRequestContext): Promise<Discovered> {
   return { assigned, unassigned, assigneeName };
 }
 
-const fact = (page: Page) => page.locator('[data-testid="eo-assignee"]');
+const fact = (page: Page) => page.locator('[data-testid="platform-assignee"]');
 
 /** The app in Arabic, set the way the language switcher sets it. */
 async function useArabic(page: Page) {
@@ -182,7 +182,7 @@ test.describe("EO record detail — the assignee fact", () => {
   test("an unassigned record says so", async ({ page, request, loginAs }) => {
     const { unassigned } = await discover(request);
     await loginAs("admin");
-    await page.goto(`/eo/${unassigned.typeKey}/${unassigned.id}`);
+    await page.goto(`/platform/${unassigned.typeKey}/${unassigned.id}`);
 
     await expect(fact(page)).toHaveText("Unassigned");
     // The control case for everything below: "nobody" must not be reachable
@@ -199,7 +199,7 @@ test.describe("EO record detail — the assignee fact", () => {
     // reads; this is what proves the branches below are chosen by the data.
     const { assigned, assigneeName } = await discover(request);
     await loginAs("admin");
-    await page.goto(`/eo/${assigned.typeKey}/${assigned.id}`);
+    await page.goto(`/platform/${assigned.typeKey}/${assigned.id}`);
 
     await expect(fact(page)).toContainText(assigneeName);
     await expect(fact(page)).not.toContainText("Unassigned");
@@ -218,7 +218,7 @@ test.describe("EO record detail — the assignee fact", () => {
     );
 
     await loginAs("admin");
-    await page.goto(`/eo/${assigned.typeKey}/${assigned.id}`);
+    await page.goto(`/platform/${assigned.typeKey}/${assigned.id}`);
 
     await expect(fact(page)).toContainText(
       "Assigned — the name is not available to you",
@@ -245,7 +245,7 @@ test.describe("EO record detail — the assignee fact", () => {
 
     await useArabic(page);
     await loginAs("admin");
-    await page.goto(`/eo/${assigned.typeKey}/${assigned.id}`);
+    await page.goto(`/platform/${assigned.typeKey}/${assigned.id}`);
 
     // The Arabic sentence, not the English default.
     await expect(fact(page)).toContainText("الاسم غير متاح لك");
@@ -268,7 +268,7 @@ test.describe("EO record detail — the assignee fact", () => {
     //
     // WHAT THIS ASSERTS, AND WHAT IT CANNOT. Only GROWTH is asserted, and
     // only while the page stays on one tab. The header shares its query key
-    // with EoFieldValue and EoFieldInput, which carry different options, so
+    // with PlatformFieldValue and PlatformFieldInput, which carry different options, so
     // the number of reads on first load belongs to those siblings as much as
     // to this header — reconciling them is the shared-query-key options
     // mismatch, which is not in this wave. What is this header's own and is
@@ -282,14 +282,14 @@ test.describe("EO record detail — the assignee fact", () => {
       return route.fulfill(FORBIDDEN);
     });
     // Three a page, so the children tab has something to work.
-    await page.route("**/api/v1/eo-records/*/children*", (route) => {
+    await page.route("**/api/v1/platform-records/*/children*", (route) => {
       const url = new URL(route.request().url());
       url.searchParams.set("limit", "3");
       return route.continue({ url: url.toString() });
     });
 
     await loginAs("admin");
-    await page.goto(`/eo/${assigned.typeKey}/${assigned.id}`);
+    await page.goto(`/platform/${assigned.typeKey}/${assigned.id}`);
     await expect(fact(page)).toContainText("not available to you");
     await page.getByRole("button", { name: /^Children/ }).click();
 
@@ -306,7 +306,7 @@ test.describe("EO record detail — the assignee fact", () => {
     expect(settled).toBeGreaterThan(0);
 
     // Work the page. The header re-renders on every one of these. The
-    // Details tab is deliberately left alone: it mounts EoFieldValue, which
+    // Details tab is deliberately left alone: it mounts PlatformFieldValue, which
     // is one of the siblings on the shared key, and its reads would be
     // counted here as though they were the header's.
     for (let i = 0; i < 3; i++) {
@@ -346,7 +346,7 @@ test.describe("EO record detail — the assignee fact", () => {
       ).toBe(403);
 
       // A record this officer can see AND that is assigned to somebody.
-      const typesRes = await request.get(`${API}/admin/eo-record-types`, {
+      const typesRes = await request.get(`${API}/admin/platform-record-types`, {
         headers,
       });
       const keyById = new Map(
@@ -354,12 +354,12 @@ test.describe("EO record detail — the assignee fact", () => {
           (ty: { id: string; key: string }) => [ty.id, ty.key],
         ),
       ) as Map<string, string>;
-      const mine = await request.get(`${API}/eo-records?limit=100`, {
+      const mine = await request.get(`${API}/platform-records?limit=100`, {
         headers,
       });
       expect(
         mine.ok(),
-        `GET /eo-records answered ${mine.status()}`,
+        `GET /platform-records answered ${mine.status()}`,
       ).toBeTruthy();
       const target = ((await mine.json()).data ?? []).find(
         (r: { assigned_user_id: string | null; record_type_id: string }) =>
@@ -383,7 +383,9 @@ test.describe("EO record detail — the assignee fact", () => {
         page.waitForResponse(
           (r) => r.url().includes("/admin/users") && r.status() === 403,
         ),
-        page.goto(`/eo/${keyById.get(target!.record_type_id)}/${target!.id}`),
+        page.goto(
+          `/platform/${keyById.get(target!.record_type_id)}/${target!.id}`,
+        ),
       ]);
       expect(served.status()).toBe(403);
 

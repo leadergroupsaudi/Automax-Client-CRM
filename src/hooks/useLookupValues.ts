@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { usePermissions } from "./usePermissions";
 import { lookupApi } from "../api/admin";
 import { useLocalizedField } from "./useLocalizedField";
-import type { EoFieldDefinition } from "../types/eoRecord";
+import type { PlatformFieldDefinition } from "../types/platformRecord";
 import type { LookupCategory, LookupValue } from "../types";
 
 /**
@@ -36,7 +36,7 @@ const useLookupCategoryProbe = (code: string, enabled: boolean) => {
   const { hasPermission } = usePermissions();
   const allowed = hasPermission("lookups:view");
   const q = useQuery({
-    queryKey: ["lookups", "categories", "eo-probe"],
+    queryKey: ["lookups", "categories", "platform-probe"],
     queryFn: async () => (await lookupApi.listCategories()).data,
     enabled: enabled && allowed && code !== "",
     staleTime: 60 * 1000,
@@ -60,7 +60,7 @@ const useLookupCategoryProbe = (code: string, enabled: boolean) => {
  *  - error        : the request failed
  *  - noOptions    : neither a list nor a source (a defect of the field)
  */
-export type EoOptionsStatus =
+export type PlatformOptionsStatus =
   | "ready"
   | "loading"
   | "noCode"
@@ -72,9 +72,9 @@ export type EoOptionsStatus =
   | "error"
   | "noOptions";
 
-export interface EoResolvedOptions {
+export interface PlatformResolvedOptions {
   options: { value: string; label: string; unrecognised?: boolean }[];
-  status: EoOptionsStatus;
+  status: PlatformOptionsStatus;
   /** The category code, for messages. */
   code: string;
   /** Both a static list and a source are declared — a defect (§7.3 / seed test). */
@@ -83,14 +83,14 @@ export interface EoResolvedOptions {
 
 /**
  * Resolves a dropdown's options exactly as the designer reads §7.3
- * (lib/eoFieldKinds.ts, validateEoFieldDraft): a static `options` list OR an
+ * (lib/platformFieldKinds.ts, validateEoFieldDraft): a static `options` list OR an
  * `option_source`, never both; `lookup_category` is the one source with an
  * agreed spelling. When both are declared the static list governs and
  * `conflict` is set so the form can say so.
  */
 export const useResolvedOptions = (
-  field: EoFieldDefinition,
-): EoResolvedOptions => {
+  field: PlatformFieldDefinition,
+): PlatformResolvedOptions => {
   const localize = useLocalizedField();
   const staticOptions = useMemo(
     () => field.config?.options ?? [],
@@ -166,9 +166,9 @@ export const useResolvedOptions = (
  * options are still loading nothing is appended: the caller shows "loading".
  */
 export const useEoFieldOptions = (
-  field: EoFieldDefinition,
+  field: PlatformFieldDefinition,
   selected: string[] = [],
-): EoResolvedOptions => {
+): PlatformResolvedOptions => {
   const { t } = useTranslation();
   const r = useResolvedOptions(field);
   return useMemo(() => {
@@ -179,7 +179,7 @@ export const useEoFieldOptions = (
       .map((v) => ({
         value: v,
         label: t(
-          "eo.form.options.unrecognisedValue",
+          "platform.form.options.unrecognisedValue",
           "{{value}} (unrecognised)",
           {
             value: v,

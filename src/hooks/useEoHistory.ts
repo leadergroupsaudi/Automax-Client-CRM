@@ -1,13 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
-import { eoRecordApi } from "../api/eoRecords";
-import { eoKeys } from "./useEoRecords";
-import type { EoRecordHistoryResponse } from "../types/eoRecord";
+import { platformRecordApi } from "../api/platformRecords";
+import { platformKeys } from "./useEoRecords";
+import type { PlatformRecordHistoryResponse } from "../types/platformRecord";
 
 /**
  * One page of a record's audit trail.
  *
  * THE SAME PAGING THE CHILDREN TAB USES, deliberately: GET
- * /eo-records/:id/history is served by the handler's shared clamp and the
+ * /platform-records/:id/history is served by the handler's shared clamp and the
  * shared paginated response, so it has the register's default, the register's
  * maximum of 100 and the register's `total_items`/`total_pages` envelope.
  * Reusing the size keeps one convention on one page instead of two.
@@ -37,14 +37,14 @@ export const EO_HISTORY_PAGE_SIZE = 20;
  * too empty to tell, drop it and let the spinner say the read is in flight.
  */
 const samePlaceholder =
-  (id: string) => (previous: EoRecordHistoryResponse | undefined) =>
+  (id: string) => (previous: PlatformRecordHistoryResponse | undefined) =>
     previous && previous.data[0]?.record_id === id ? previous : undefined;
 
 export function useEoHistory(id: string, page = 1) {
   return useQuery({
-    queryKey: eoKeys.history(id, page),
+    queryKey: platformKeys.history(id, page),
     queryFn: () =>
-      eoRecordApi.getHistory(id, { page, limit: EO_HISTORY_PAGE_SIZE }),
+      platformRecordApi.getHistory(id, { page, limit: EO_HISTORY_PAGE_SIZE }),
     enabled: !!id,
     placeholderData: samePlaceholder(id),
   });

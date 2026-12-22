@@ -1389,7 +1389,7 @@ export const kpiEngagementApi = {
    * be rendered. It never opens a window: a `blob:` URL inherits this
    * application's origin, so an uploaded .html/.svg opened that way ran as
    * first-party script (stored XSS). The caller renders `previewable` results
-   * in a sandboxed frame (EoFilePreviewFrame, `sandbox=""`) and saves
+   * in a sandboxed frame (PlatformFilePreviewFrame, `sandbox=""`) and saves
    * everything else. Same pattern as useEoFileActions.
    */
   fetchEvidenceForView: async (evidenceId: string): Promise<EvidenceView> => {

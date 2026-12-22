@@ -228,42 +228,42 @@ export const PERMISSIONS = {
 
   // Executive Office (EO) record platform.
   //
-  // Per-type codes ("eo:eo_directive:create") are issued dynamically by the
+  // Per-type codes ("platform:platform_directive:create") are issued dynamically by the
   // backend and are NOT enumerated here. DO NOT rebuild them at a call site:
   // use usePermissions().canEoRecordType(typeKey, action) — the one place the
   // algebra lives, and the one place to correct if the server's changes.
   //
   // THE ALGEBRA IS AND, NOT OR. The server narrows the module grant with the
   // per-type one: every id-carrying EO route carries the module middleware
-  // AND the per-type middleware (backend eo_record_handler.go RegisterRoutes),
+  // AND the per-type middleware (backend platform_record_handler.go RegisterRoutes),
   // and the register's LIST is filtered to the types whose view code the
-  // caller holds (repository.applyEORecordTypePermissions), so a caller
+  // caller holds (repository.applyPlatformRecordTypePermissions), so a caller
   // holding no per-type code sees an EMPTY register rather than a refusal.
   //
   // An earlier revision of this comment prescribed
-  //   hasPermission(`eo:${type.key}:create`) || hasPermission(EO_CREATE)
-  // which inverted it. Every user who reaches /eo already holds eo:view
+  //   hasPermission(`platform:${type.key}:create`) || hasPermission(EO_CREATE)
+  // which inverted it. Every user who reaches /platform already holds platform:view
   // (the route's PermissionRoute), so under OR the per-type disjunct could
   // never change the answer: three guards written that way were dead.
   //
-  // THERE IS NO eo:<type_key>:transition. §7.11 names three per-type actions —
+  // THERE IS NO platform:<type_key>:transition. §7.11 names three per-type actions —
   // view, create, update — and the seed writes exactly those three. A
   // transition is a WRITE to the record, so the server asks the module's
-  // eo:transition AND the type's UPDATE code for it.
-  EO_VIEW: "eo:view",
-  EO_CREATE: "eo:create",
-  EO_UPDATE: "eo:update",
-  EO_TRANSITION: "eo:transition",
-  EO_TYPES_MANAGE: "eo:types:manage",
+  // platform:transition AND the type's UPDATE code for it.
+  EO_VIEW: "platform:view",
+  EO_CREATE: "platform:create",
+  EO_UPDATE: "platform:update",
+  EO_TRANSITION: "platform:transition",
+  EO_TYPES_MANAGE: "platform:types:manage",
 } as const;
 
 export type PermissionCode = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
 
 /** The per-type actions a caller can be gated on. See the EO block above. */
-export type EoTypeAction = "view" | "create" | "update" | "transition";
+export type PlatformTypeAction = "view" | "create" | "update" | "transition";
 
 /** The MODULE code each action demands, the first half of the AND. */
-export const EO_MODULE_CODE: Record<EoTypeAction, string> = {
+export const EO_MODULE_CODE: Record<PlatformTypeAction, string> = {
   view: PERMISSIONS.EO_VIEW,
   create: PERMISSIONS.EO_CREATE,
   update: PERMISSIONS.EO_UPDATE,
@@ -273,17 +273,17 @@ export const EO_MODULE_CODE: Record<EoTypeAction, string> = {
 /**
  * The PER-TYPE suffix each action demands, the second half of the AND.
  * `transition` maps to `update` because that is the code the server checks —
- * eo:<key>:transition is a code no role has ever held.
+ * platform:<key>:transition is a code no role has ever held.
  */
-export const EO_TYPE_SUFFIX: Record<EoTypeAction, string> = {
+export const EO_TYPE_SUFFIX: Record<PlatformTypeAction, string> = {
   view: "view",
   create: "create",
   update: "update",
   transition: "update",
 };
 
-/** `eo:<type_key>:<view|create|update>` — the backend's EOTypePermissionCode. */
-export const eoTypePermissionCode = (
+/** `platform:<type_key>:<view|create|update>` — the backend's PlatformTypePermissionCode. */
+export const platformTypePermissionCode = (
   typeKey: string,
-  action: EoTypeAction,
-): string => `eo:${typeKey}:${EO_TYPE_SUFFIX[action]}`;
+  action: PlatformTypeAction,
+): string => `platform:${typeKey}:${EO_TYPE_SUFFIX[action]}`;

@@ -1,19 +1,19 @@
 import { test, expect } from "@playwright/test";
 import {
-  eoHistoryActor,
-  eoHistoryStep,
-  eoHistoryStateName,
-  eoHistoryTime,
+  platformHistoryActor,
+  platformHistoryStep,
+  platformHistoryStateName,
+  platformHistoryTime,
   isArabic,
-} from "../src/lib/eoHistory";
-import type { EoRecordHistoryEntry } from "../src/types/eoRecord";
+} from "../src/lib/platformHistory";
+import type { PlatformRecordHistoryEntry } from "../src/types/platformRecord";
 
 /**
  * Task F2's row-reading contract, pinned where it is decided.
  *
- * `src/lib/eoHistory.ts` is a pure module — no React, no network, no browser —
+ * `src/lib/platformHistory.ts` is a pure module — no React, no network, no browser —
  * so this spec imports it directly and launches nothing, exactly as
- * `eo-blocking-contract.spec.ts` does for lib/eoBlocking.ts. No second test
+ * `platform-blocking-contract.spec.ts` does for lib/platformBlocking.ts. No second test
  * framework is introduced.
  *
  * WHY THESE LIVE HERE RATHER THAN IN THE DRIVEN SPEC. The seeded register was
@@ -22,11 +22,13 @@ import type { EoRecordHistoryEntry } from "../src/types/eoRecord";
  * three of the four actor shapes and one of the four step shapes have no data
  * to be driven against, and manufacturing them would mean writing rows into a
  * measured demo database. The branching they exercise is pure, so this is the
- * honest place to pin it; `eo-record-history.spec.ts` drives what the seed
+ * honest place to pin it; `platform-record-history.spec.ts` drives what the seed
  * really produces and intercepts the rest.
  */
 
-const H = (o: Partial<EoRecordHistoryEntry>): EoRecordHistoryEntry =>
+const H = (
+  o: Partial<PlatformRecordHistoryEntry>,
+): PlatformRecordHistoryEntry =>
   ({
     id: "h1",
     comment: "",
@@ -38,11 +40,13 @@ const H = (o: Partial<EoRecordHistoryEntry>): EoRecordHistoryEntry =>
     to_state_name_ar: "",
     created_at: "2026-11-23T18:13:22.733354Z",
     ...o,
-  }) as EoRecordHistoryEntry;
+  }) as PlatformRecordHistoryEntry;
 
-test.describe("eoHistoryActor — an empty name is three different facts", () => {
+test.describe("platformHistoryActor — an empty name is three different facts", () => {
   test("a named actor is a person", () => {
-    expect(eoHistoryActor(H({ performed_by_name: "Super Admin" }))).toEqual({
+    expect(
+      platformHistoryActor(H({ performed_by_name: "Super Admin" })),
+    ).toEqual({
       kind: "person",
       name: "Super Admin",
       automatic: false,
@@ -52,7 +56,9 @@ test.describe("eoHistoryActor — an empty name is three different facts", () =>
   test("no name and the system flag: nobody to name", () => {
     // The server writes exactly this for a timer or an escalation sweep.
     expect(
-      eoHistoryActor(H({ performed_by_id: null, is_system_action: true })),
+      platformHistoryActor(
+        H({ performed_by_id: null, is_system_action: true }),
+      ),
     ).toEqual({ kind: "system", name: "", automatic: true });
   });
 
@@ -61,7 +67,7 @@ test.describe("eoHistoryActor — an empty name is three different facts", () =>
     // survives, the flag is false. A soft-deleted user still resolves, so
     // reaching this really does mean the row is gone.
     expect(
-      eoHistoryActor(
+      platformHistoryActor(
         H({
           performed_by_id: "4b2a3401-4377-40ee-ada3-311093d1cd2f",
           is_system_action: false,
@@ -71,7 +77,7 @@ test.describe("eoHistoryActor — an empty name is three different facts", () =>
   });
 
   test("neither an id nor the flag: nothing is invented", () => {
-    expect(eoHistoryActor(H({ performed_by_id: null }))).toEqual({
+    expect(platformHistoryActor(H({ performed_by_id: null }))).toEqual({
       kind: "unknown",
       name: "",
       automatic: false,
@@ -79,12 +85,12 @@ test.describe("eoHistoryActor — an empty name is three different facts", () =>
   });
 
   test("a system row that also names the person who provoked it", () => {
-    // eoActionExecutor.recordActionFailure writes BOTH: the actor's id and
+    // platformActionExecutor.recordActionFailure writes BOTH: the actor's id and
     // is_system_action. Naming them is right — they made the move — and so is
     // saying the entry was written automatically, so `automatic` is a flag
     // beside the kind rather than a fifth kind that would hide the name.
     expect(
-      eoHistoryActor(
+      platformHistoryActor(
         H({
           performed_by_id: "4b2a3401-4377-40ee-ada3-311093d1cd2f",
           performed_by_name: "Super Admin",
@@ -95,18 +101,18 @@ test.describe("eoHistoryActor — an empty name is three different facts", () =>
   });
 
   test("whitespace is not a name, and junk is not a name", () => {
-    expect(eoHistoryActor(H({ performed_by_name: "   " })).kind).toBe(
+    expect(platformHistoryActor(H({ performed_by_name: "   " })).kind).toBe(
       "unknown",
     );
     expect(
-      eoHistoryActor(
+      platformHistoryActor(
         H({
           performed_by_name: 7 as unknown as string,
           is_system_action: true,
         }),
       ).kind,
     ).toBe("system");
-    expect(eoHistoryActor(undefined)).toEqual({
+    expect(platformHistoryActor(undefined)).toEqual({
       kind: "unknown",
       name: "",
       automatic: false,
@@ -121,20 +127,20 @@ test.describe("eoHistoryActor — an empty name is three different facts", () =>
     // added one by mistake.
     const row = H({ performed_by_name: "Super Admin" });
     expect(Object.hasOwn(row, "performed_by_name_ar")).toBe(false);
-    expect(eoHistoryActor(row).name).toBe("Super Admin");
+    expect(platformHistoryActor(row).name).toBe("Super Admin");
     expect(
-      eoHistoryActor({
+      platformHistoryActor({
         ...row,
         performed_by_name_ar: "",
-      } as unknown as EoRecordHistoryEntry).name,
+      } as unknown as PlatformRecordHistoryEntry).name,
     ).toBe("Super Admin");
   });
 });
 
-test.describe("eoHistoryStep — a create row is an origin, not a hole", () => {
+test.describe("platformHistoryStep — a create row is an origin, not a hole", () => {
   test("both ends: an ordinary move", () => {
     expect(
-      eoHistoryStep(
+      platformHistoryStep(
         H({
           from_state_id: "60330ae7",
           to_state_id: "d9a0cb46",
@@ -153,7 +159,7 @@ test.describe("eoHistoryStep — a create row is an origin, not a hole", () => {
     // Rendering this as a move would print "— → Received", which reads as a
     // trail with a hole in it rather than as the beginning of one.
     expect(
-      eoHistoryStep(
+      platformHistoryStep(
         H({
           from_state_id: null,
           to_state_id: "4c581fd8",
@@ -164,17 +170,17 @@ test.describe("eoHistoryStep — a create row is an origin, not a hole", () => {
   });
 
   test("no state at all: an edit, journalled as a values diff", () => {
-    // EORecordService.Update writes one of these with both state ids null and
+    // PlatformRecordService.Update writes one of these with both state ids null and
     // the change reason as its comment — which may itself be empty. Without
     // its own shape the row is a blank line in a statutory register.
     expect(
-      eoHistoryStep(H({ from_state_id: null, to_state_id: null })),
+      platformHistoryStep(H({ from_state_id: null, to_state_id: null })),
     ).toEqual({ kind: "noted" });
   });
 
   test("a from-state and no to-state", () => {
     expect(
-      eoHistoryStep(
+      platformHistoryStep(
         H({
           from_state_id: "60330ae7",
           from_state_name: "Directed",
@@ -185,14 +191,14 @@ test.describe("eoHistoryStep — a create row is an origin, not a hole", () => {
   });
 
   test("an unnamed state keeps its id, so the caller can still print a dash", () => {
-    const step = eoHistoryStep(
+    const step = platformHistoryStep(
       H({ from_state_id: null, to_state_id: "4c581fd8", to_state_name: "" }),
     );
     expect(step).toEqual({ kind: "created", to: { id: "4c581fd8", name: "" } });
   });
 });
 
-test.describe("eoHistoryStateName — Arabic, with a fallback that is honest", () => {
+test.describe("platformHistoryStateName — Arabic, with a fallback that is honest", () => {
   const row = H({
     from_state_name: "Directed",
     from_state_name_ar: "موجَّه",
@@ -201,20 +207,20 @@ test.describe("eoHistoryStateName — Arabic, with a fallback that is honest", (
   });
 
   test("English reads the primary name even when an Arabic one exists", () => {
-    expect(eoHistoryStateName(row, "from", "en")).toBe("Directed");
+    expect(platformHistoryStateName(row, "from", "en")).toBe("Directed");
   });
 
   test("Arabic reads name_ar", () => {
-    expect(eoHistoryStateName(row, "from", "ar")).toBe("موجَّه");
-    expect(eoHistoryStateName(row, "from", "ar-SA")).toBe("موجَّه");
+    expect(platformHistoryStateName(row, "from", "ar")).toBe("موجَّه");
+    expect(platformHistoryStateName(row, "from", "ar-SA")).toBe("موجَّه");
   });
 
   test("Arabic falls back to the primary name rather than to nothing", () => {
     // In the pilot seed every name_ar EQUALS the English name (the states are
-    // flagged eo_client_unconfirmed, awaiting the client's sign-off), so an
+    // flagged platform_client_unconfirmed, awaiting the client's sign-off), so an
     // Arabic trail legitimately shows English state names. An empty name_ar
     // must behave the same way rather than leaving the state blank.
-    expect(eoHistoryStateName(row, "to", "ar")).toBe("Consolidating");
+    expect(platformHistoryStateName(row, "to", "ar")).toBe("Consolidating");
   });
 
   test("isArabic reads the base tag only", () => {
@@ -225,31 +231,34 @@ test.describe("eoHistoryStateName — Arabic, with a fallback that is honest", (
   });
 });
 
-test.describe("eoHistoryTime — never 'Invalid Date' in a register", () => {
+test.describe("platformHistoryTime — never 'Invalid Date' in a register", () => {
   test("a real timestamp carries both a machine and a readable form", () => {
-    const when = eoHistoryTime("2026-11-23T18:13:22.733354Z", "en");
+    const when = platformHistoryTime("2026-11-23T18:13:22.733354Z", "en");
     expect(when.machine).toBe("2026-11-23T18:13:22.733Z");
     expect(when.readable).toContain("2026");
     expect(when.readable).not.toContain("Invalid");
   });
 
   test("the Arabic reading is Arabic, and the machine form is not", () => {
-    const when = eoHistoryTime("2026-11-23T18:13:22.733354Z", "ar");
+    const when = platformHistoryTime("2026-11-23T18:13:22.733354Z", "ar");
     expect(when.machine).toBe("2026-11-23T18:13:22.733Z");
     expect(when.readable).not.toBe(
-      eoHistoryTime("2026-11-23T18:13:22.733354Z", "en").readable,
+      platformHistoryTime("2026-11-23T18:13:22.733354Z", "en").readable,
     );
   });
 
   test("an unparseable timestamp comes back as itself", () => {
     // `new Date("tomorrow").toLocaleString()` is "Invalid Date", which is what
     // an officer would otherwise read in the time column.
-    expect(eoHistoryTime("tomorrow", "en")).toEqual({
+    expect(platformHistoryTime("tomorrow", "en")).toEqual({
       machine: "",
       readable: "tomorrow",
     });
-    expect(eoHistoryTime("", "en")).toEqual({ machine: "", readable: "" });
-    expect(eoHistoryTime(undefined, "ar")).toEqual({
+    expect(platformHistoryTime("", "en")).toEqual({
+      machine: "",
+      readable: "",
+    });
+    expect(platformHistoryTime(undefined, "ar")).toEqual({
       machine: "",
       readable: "",
     });

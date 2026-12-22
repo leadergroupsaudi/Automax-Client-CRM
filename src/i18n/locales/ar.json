@@ -6501,7 +6501,7 @@
     "rowsPerPage": "عدد الصفوف في الصفحة",
     "expandRow": "عرض التفاصيل"
   },
-  "eo": {
+  "platform": {
     "changeReason": {
       "title": "راجع تغييراتك",
       "subtitle": "اذكر سبب هذه التغييرات. يُحفظ السبب في سجل التغييرات.",
@@ -7046,7 +7046,7 @@
         "statesUnavailable": "تعذّرت قراءة حالات سير العمل لهذا النوع.",
         "formula": "المعادلة",
         "recomputeOn": "إعادة الحساب عند",
-        "recomputeOnHint": "مصفوفة JSON من الاعتماديات، مثال: [{\"type\":\"eo_task\",\"field\":\"completion_rate\",\"scope\":\"child\",\"aggregates\":[\"avg\"]}]",
+        "recomputeOnHint": "مصفوفة JSON من الاعتماديات، مثال: [{\"type\":\"platform_task\",\"field\":\"completion_rate\",\"scope\":\"child\",\"aggregates\":[\"avg\"]}]",
         "sortOrder": "ترتيب العرض",
         "lockedAfter": "مقفل بعد الحالة",
         "neverLocked": "غير مقفل أبداً",

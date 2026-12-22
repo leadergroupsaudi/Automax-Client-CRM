@@ -5,19 +5,26 @@ import {
   useMutation,
   useQueryClient,
 } from "@tanstack/react-query";
-import { eoLinkTypeApi, eoTypeApi, eoTypeFieldApi } from "../api/eoTypes";
-import { eoRecordApi, eoRecordTypeApi } from "../api/eoRecords";
+import {
+  platformLinkTypeApi,
+  platformTypeApi,
+  platformTypeFieldApi,
+} from "../api/platformTypes";
+import {
+  platformRecordApi,
+  platformRecordTypeApi,
+} from "../api/platformRecords";
 import { workflowApi } from "../api/admin";
-import { eoKeys } from "./useEoRecords";
+import { platformKeys } from "./useEoRecords";
 import usePermissions from "./usePermissions";
 import type {
-  EoDestructiveConfirmation,
-  EoFieldDefinition,
-  EoFieldDefRequest,
-  EoLinkTypeRequest,
-  EoRecordType,
-  EoRecordTypeRequest,
-} from "../types/eoRecord";
+  PlatformDestructiveConfirmation,
+  PlatformFieldDefinition,
+  PlatformFieldDefRequest,
+  PlatformLinkTypeRequest,
+  PlatformRecordType,
+  PlatformRecordTypeRequest,
+} from "../types/platformRecord";
 
 // ──────────────────────────────────────────────────
 // Query Keys
@@ -28,7 +35,7 @@ import type {
  * hooks/useGoals.ts).
  *
  * It is a SECOND namespace over the same catalogue the record module caches
- * under `eoKeys.types()`, because the two want different things of it: the
+ * under `platformKeys.types()`, because the two want different things of it: the
  * record module reads it on every EO screen and wants it long-lived, while
  * the designer writes it and must see its own writes at once. Keeping them
  * apart is only safe because every mutation below invalidates BOTH — see
@@ -37,19 +44,19 @@ import type {
  * not see until a hard reload, which is precisely the restart that Plan 3's
  * Task A3 removed at the API.
  */
-export const eoTypeKeys = {
-  all: ["eo-types"] as const,
-  lists: () => [...eoTypeKeys.all, "list"] as const,
-  list: () => [...eoTypeKeys.lists()] as const,
-  details: () => [...eoTypeKeys.all, "detail"] as const,
-  detail: (id: string) => [...eoTypeKeys.details(), id] as const,
-  recordCounts: () => [...eoTypeKeys.all, "record-count"] as const,
+export const platformTypeKeys = {
+  all: ["platform-types"] as const,
+  lists: () => [...platformTypeKeys.all, "list"] as const,
+  list: () => [...platformTypeKeys.lists()] as const,
+  details: () => [...platformTypeKeys.all, "detail"] as const,
+  detail: (id: string) => [...platformTypeKeys.details(), id] as const,
+  recordCounts: () => [...platformTypeKeys.all, "record-count"] as const,
   recordCount: (typeId: string) =>
-    [...eoTypeKeys.recordCounts(), typeId] as const,
-  linkTypes: () => [...eoTypeKeys.all, "link-types"] as const,
-  workflows: () => [...eoTypeKeys.all, "workflows"] as const,
+    [...platformTypeKeys.recordCounts(), typeId] as const,
+  linkTypes: () => [...platformTypeKeys.all, "link-types"] as const,
+  workflows: () => [...platformTypeKeys.all, "workflows"] as const,
   workflowGraph: (workflowId: string) =>
-    [...eoTypeKeys.workflows(), "graph", workflowId] as const,
+    [...platformTypeKeys.workflows(), "graph", workflowId] as const,
 };
 
 /**
@@ -66,8 +73,8 @@ const DESIGNER_STALE_MS = 60 * 1000;
 
 export function useEoTypeList() {
   return useQuery({
-    queryKey: eoTypeKeys.list(),
-    queryFn: () => eoTypeApi.list(),
+    queryKey: platformTypeKeys.list(),
+    queryFn: () => platformTypeApi.list(),
     staleTime: DESIGNER_STALE_MS,
   });
 }
@@ -75,8 +82,8 @@ export function useEoTypeList() {
 /** One type with its OWN field definitions. `enabled` on the id, as house. */
 export function useEoType(id?: string) {
   return useQuery({
-    queryKey: eoTypeKeys.detail(id ?? ""),
-    queryFn: () => eoTypeApi.getById(id as string),
+    queryKey: platformTypeKeys.detail(id ?? ""),
+    queryFn: () => platformTypeApi.getById(id as string),
     enabled: !!id,
     staleTime: DESIGNER_STALE_MS,
   });
@@ -89,14 +96,14 @@ export function useEoType(id?: string) {
 /**
  * `rootId` and every type beneath it, by `parent_type_id`.
  *
- * Mirrors repository.EORecordTypeRepository.DescendantIDs, which is what the
+ * Mirrors repository.PlatformRecordTypeRepository.DescendantIDs, which is what the
  * server's own guard rails ask. It carries that function's two safety rails
  * as well: a visited set, so a cycle in the stored parent links terminates
  * rather than hanging the screen, and a depth bound.
  */
-export function eoDescendantIds(
+export function platformDescendantIds(
   rootId: string,
-  types: EoRecordType[],
+  types: PlatformRecordType[],
 ): string[] {
   const childrenOf = new Map<string, string[]>();
   for (const t of types) {
@@ -108,7 +115,7 @@ export function eoDescendantIds(
   const out: string[] = [];
   const seen = new Set<string>();
   const queue = [rootId];
-  // Matches eoMaxTypeDepth's intent server-side: a bound, not a limit anyone
+  // Matches platformMaxTypeDepth's intent server-side: a bound, not a limit anyone
   // is expected to reach.
   let guard = 0;
   while (queue.length > 0 && guard++ < 1024) {
@@ -126,11 +133,11 @@ export function eoDescendantIds(
  * IT, which is the only reading that answers the question the designer asks.
  *
  * WHY IT IS COMPUTED HERE. There is no endpoint that reports it. The server
- * works it out in handlers.eoTypeHasRecords (DescendantIDs, then a count over
+ * works it out in handlers.platformTypeHasRecords (DescendantIDs, then a count over
  * the subtree with IsAdmin) and keeps the answer to itself: neither the list
  * nor the by-id read carries a `has_records` or a record count, so the client
  * has to ask the register the same question. Verified against the live
- * server: GET /eo-records accepts a repeated `record_type_id` and answers
+ * server: GET /platform-records accepts a repeated `record_type_id` and answers
  * with `total_items`, and the twelve seeded types summed to the register's
  * own 48.
  *
@@ -140,7 +147,7 @@ export function eoDescendantIds(
  * per row. One query per concrete type is the smaller set and the roll-up is
  * exact.
  *
- * WHY AN ABSTRACT TYPE CANNOT BE ASKED DIRECTLY. `record_type_id=<eo_base>`
+ * WHY AN ABSTRACT TYPE CANNOT BE ASKED DIRECTLY. `record_type_id=<platform_base>`
  * returns 0 — an abstract type holds no records of its own BY DEFINITION —
  * while its descendants held all 48. Reading that 0 as "safe to edit" is the
  * exact mistake the server's own comment calls out, and it would void every
@@ -148,8 +155,8 @@ export function eoDescendantIds(
  *
  * ⚠ THE COUNT IS ADVISORY, NOT AUTHORITATIVE. The server counts with
  * `IsAdmin: true`; this one is the caller's own register view, which
- * repository.applyEORecordVisibility and applyEORecordTypePermissions narrow
- * for anyone who is not a super admin. A designer who holds `eo:types:manage`
+ * repository.applyPlatformRecordVisibility and applyPlatformRecordTypePermissions narrow
+ * for anyone who is not a super admin. A designer who holds `platform:types:manage`
  * but no per-type view codes sees 0 where the server sees records, so a
  * reading of 0 may NOT be used to permit a destructive edit — only the
  * server's refusal decides that (Task F5).
@@ -160,7 +167,7 @@ export function eoDescendantIds(
  *
  *  - `isNarrowed` — the caller is not a super admin, so the register answered
  *    about THEIR view. The three list routes carry NO per-type middleware
- *    (backend eo_record_handler.go RegisterRoutes: "a 403 is the wrong answer
+ *    (backend platform_record_handler.go RegisterRoutes: "a 403 is the wrong answer
  *    for a register: they are filtered instead"), so a restricted designer
  *    gets 200 and `total_items: 0`, not an error. Deriving the warning from a
  *    failed query therefore could never fire for the very caller it names —
@@ -171,15 +178,15 @@ export function eoDescendantIds(
  *    understated but MISSING, and `recordCount` returns undefined for the
  *    types it covered.
  */
-export function useEoTypeRecordCounts(types: EoRecordType[]) {
+export function useEoTypeRecordCounts(types: PlatformRecordType[]) {
   const { isSuperAdmin } = usePermissions();
   const concrete = useMemo(() => types.filter((t) => !t.is_abstract), [types]);
 
   const results = useQueries({
     queries: concrete.map((t) => ({
-      queryKey: eoTypeKeys.recordCount(t.id),
+      queryKey: platformTypeKeys.recordCount(t.id),
       queryFn: () =>
-        eoRecordApi.list({ record_type_id: [t.id], page: 1, limit: 1 }),
+        platformRecordApi.list({ record_type_id: [t.id], page: 1, limit: 1 }),
       staleTime: DESIGNER_STALE_MS,
       // No retries. A register failure here is not worth a second round trip
       // across every type at once, and the screen says "could not be read"
@@ -226,7 +233,7 @@ export function useEoTypeRecordCounts(types: EoRecordType[]) {
       if (!typeId) return undefined;
       let sum = 0;
       let known = false;
-      for (const id of eoDescendantIds(typeId, types)) {
+      for (const id of platformDescendantIds(typeId, types)) {
         const own = ownCounts.get(id);
         if (own === undefined) continue;
         known = true;
@@ -247,17 +254,17 @@ export function useEoTypeRecordCounts(types: EoRecordType[]) {
 /**
  * Both catalogue caches, after any write.
  *
- * `eoTypeKeys.all` is this screen's. `eoKeys.all` is the record module's, and
+ * `platformTypeKeys.all` is this screen's. `platformKeys.all` is the record module's, and
  * it is NOT optional: the EO sidebar, every register and every record form
- * read the type catalogue from `eoKeys.types()`, and the effective-field
- * merge reads `eoKeys.typeFields(id)`. Refreshing only the designer's copy is
+ * read the type catalogue from `platformKeys.types()`, and the effective-field
+ * merge reads `platformKeys.typeFields(id)`. Refreshing only the designer's copy is
  * how a type created without a restart would still look like it needed one.
  */
 const useInvalidateCatalogue = () => {
   const queryClient = useQueryClient();
   return useCallback(() => {
-    queryClient.invalidateQueries({ queryKey: eoTypeKeys.all });
-    queryClient.invalidateQueries({ queryKey: eoKeys.all });
+    queryClient.invalidateQueries({ queryKey: platformTypeKeys.all });
+    queryClient.invalidateQueries({ queryKey: platformKeys.all });
   }, [queryClient]);
 };
 
@@ -277,7 +284,8 @@ const useInvalidateCatalogue = () => {
 export function useCreateEoType() {
   const invalidate = useInvalidateCatalogue();
   return useMutation({
-    mutationFn: (data: EoRecordTypeRequest) => eoTypeApi.create(data),
+    mutationFn: (data: PlatformRecordTypeRequest) =>
+      platformTypeApi.create(data),
     onSuccess: invalidate,
   });
 }
@@ -285,10 +293,15 @@ export function useCreateEoType() {
 export function useUpdateEoType() {
   const invalidate = useInvalidateCatalogue();
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: EoRecordTypeRequest }) =>
-      eoTypeApi.update(id, data),
-    // `invalidate` already covers eoTypeKeys.all, which is a PREFIX of
-    // eoTypeKeys.detail(id): a second call naming the detail key invalidates
+    mutationFn: ({
+      id,
+      data,
+    }: {
+      id: string;
+      data: PlatformRecordTypeRequest;
+    }) => platformTypeApi.update(id, data),
+    // `invalidate` already covers platformTypeKeys.all, which is a PREFIX of
+    // platformTypeKeys.detail(id): a second call naming the detail key invalidates
     // nothing the first did not, and reads as a guarantee the first does not
     // provide.
     onSuccess: invalidate,
@@ -300,7 +313,7 @@ export function useUpdateEoType() {
  *
  * Own, not effective: that is what the designer's Fields tab edits and what
  * §7.14 is stated over — an ancestor's field is not this type's to remove.
- * It reuses `eoKeys.typeFields(id)`, the key the record module's
+ * It reuses `platformKeys.typeFields(id)`, the key the record module's
  * effective-field merge already fills, so the list page and every record form
  * share one cache rather than fetching the same definitions twice.
  *
@@ -311,11 +324,11 @@ export function useUpdateEoType() {
  * is the second half the sibling count hook already had, and `retry: false`
  * stops the wait being three times longer than it needs to be.
  */
-export function useEoTypeFieldCounts(types: EoRecordType[]) {
+export function useEoTypeFieldCounts(types: PlatformRecordType[]) {
   const results = useQueries({
     queries: types.map((t) => ({
-      queryKey: eoKeys.typeFields(t.id),
-      queryFn: () => eoRecordTypeApi.listFields(t.id),
+      queryKey: platformKeys.typeFields(t.id),
+      queryFn: () => platformRecordTypeApi.listFields(t.id),
       staleTime: DESIGNER_STALE_MS,
       retry: false,
     })),
@@ -353,7 +366,7 @@ export function useEoTypeFieldCounts(types: EoRecordType[]) {
 /**
  * One type's OWN field definitions — what the Fields tab edits.
  *
- * Keyed on `eoKeys.typeFields(id)`, the SAME key the record module's
+ * Keyed on `platformKeys.typeFields(id)`, the SAME key the record module's
  * effective-field merge fills, which is the point: a field added in the
  * designer must reach an already-open record form, and it does because both
  * read one cache that every field write invalidates.
@@ -365,25 +378,25 @@ export function useEoTypeFieldCounts(types: EoRecordType[]) {
  */
 export function useEoTypeOwnFields(typeId?: string) {
   return useQuery({
-    queryKey: eoKeys.typeFields(typeId ?? ""),
-    queryFn: () => eoRecordTypeApi.listFields(typeId as string),
+    queryKey: platformKeys.typeFields(typeId ?? ""),
+    queryFn: () => platformRecordTypeApi.listFields(typeId as string),
     enabled: !!typeId,
     staleTime: DESIGNER_STALE_MS,
   });
 }
 
 /** A type's ancestor chain, nearest parent first. */
-export function eoAncestorTypes(
+export function platformAncestorTypes(
   typeId: string | undefined,
-  types: EoRecordType[],
-): EoRecordType[] {
+  types: PlatformRecordType[],
+): PlatformRecordType[] {
   if (!typeId) return [];
   const byId = new Map(types.map((x) => [x.id, x]));
-  const out: EoRecordType[] = [];
+  const out: PlatformRecordType[] = [];
   const seen = new Set<string>([typeId]);
   let cur = byId.get(typeId);
   while (cur?.parent_type_id && out.length < 32) {
-    const parent: EoRecordType | undefined = byId.get(cur.parent_type_id);
+    const parent: PlatformRecordType | undefined = byId.get(cur.parent_type_id);
     if (!parent || seen.has(parent.id)) break;
     seen.add(parent.id);
     out.push(parent);
@@ -393,9 +406,9 @@ export function eoAncestorTypes(
 }
 
 /** One inherited field, with the ancestor that declares it. */
-export interface EoInheritedField {
-  field: EoFieldDefinition;
-  owner: EoRecordType;
+export interface PlatformInheritedField {
+  field: PlatformFieldDefinition;
+  owner: PlatformRecordType;
 }
 
 /**
@@ -403,9 +416,9 @@ export interface EoInheritedField {
  * ancestor last so the list reads base-type-first the way a record form does.
  *
  * THEY HAVE TO BE FETCHED PER ANCESTOR. Neither
- * `GET /admin/eo-record-types/:id` nor `GET /:id/fields` resolves the
+ * `GET /admin/platform-record-types/:id` nor `GET /:id/fields` resolves the
  * ancestor chain — both answer about the type's OWN definitions only
- * (handlers.ListFields calls eoOwnFields, and Get sets t.Fields from the same
+ * (handlers.ListFields calls platformOwnFields, and Get sets t.Fields from the same
  * place) — so the merge is the client's to do, as
  * services.ResolveEffectiveFields does it on the server.
  *
@@ -416,17 +429,17 @@ export interface EoInheritedField {
  */
 export function useEoTypeInheritedFields(
   typeId: string | undefined,
-  types: EoRecordType[],
+  types: PlatformRecordType[],
 ) {
   const ancestors = useMemo(
-    () => eoAncestorTypes(typeId, types),
+    () => platformAncestorTypes(typeId, types),
     [typeId, types],
   );
 
   const results = useQueries({
     queries: ancestors.map((a) => ({
-      queryKey: eoKeys.typeFields(a.id),
-      queryFn: () => eoRecordTypeApi.listFields(a.id),
+      queryKey: platformKeys.typeFields(a.id),
+      queryFn: () => platformRecordTypeApi.listFields(a.id),
       staleTime: DESIGNER_STALE_MS,
       retry: false,
     })),
@@ -435,8 +448,8 @@ export function useEoTypeInheritedFields(
   // useQueries hands back a fresh array each render; key the memo off the
   // settle timestamps, as useEoEffectiveFields does.
   const signature = results.map((r) => r.dataUpdatedAt).join(",");
-  const fields = useMemo<EoInheritedField[]>(() => {
-    const out: EoInheritedField[] = [];
+  const fields = useMemo<PlatformInheritedField[]>(() => {
+    const out: PlatformInheritedField[] = [];
     // `ancestors` is nearest-parent-first; walk it backwards so the ROOT
     // type's fields lead — the same order a record form shows them in.
     for (let at = ancestors.length - 1; at >= 0; at -= 1) {
@@ -484,8 +497,8 @@ export function useCreateEoField() {
       data,
     }: {
       typeId: string;
-      data: EoFieldDefRequest;
-    }) => eoTypeFieldApi.create(typeId, data),
+      data: PlatformFieldDefRequest;
+    }) => platformTypeFieldApi.create(typeId, data),
     onSuccess: invalidate,
   });
 }
@@ -500,8 +513,8 @@ export function useUpdateEoField() {
     }: {
       typeId: string;
       fieldId: string;
-      data: EoFieldDefRequest;
-    }) => eoTypeFieldApi.update(typeId, fieldId, data),
+      data: PlatformFieldDefRequest;
+    }) => platformTypeFieldApi.update(typeId, fieldId, data),
     onSuccess: invalidate,
   });
 }
@@ -516,8 +529,8 @@ export function useDeleteEoField() {
     }: {
       typeId: string;
       fieldId: string;
-      confirm?: EoDestructiveConfirmation;
-    }) => eoTypeFieldApi.remove(typeId, fieldId, confirm),
+      confirm?: PlatformDestructiveConfirmation;
+    }) => platformTypeFieldApi.remove(typeId, fieldId, confirm),
     onSuccess: invalidate,
   });
 }
@@ -528,21 +541,22 @@ export function useDeleteEoField() {
 
 export function useEoLinkTypes() {
   return useQuery({
-    queryKey: eoTypeKeys.linkTypes(),
-    queryFn: () => eoLinkTypeApi.list(),
+    queryKey: platformTypeKeys.linkTypes(),
+    queryFn: () => platformLinkTypeApi.list(),
     staleTime: DESIGNER_STALE_MS,
   });
 }
 
 /**
  * Link-type writes invalidate the whole designer namespace (link types sit
- * under `eoTypeKeys.all`) and the record module's, which reads link types to
+ * under `platformTypeKeys.all`) and the record module's, which reads link types to
  * validate and render links.
  */
 export function useCreateEoLinkType() {
   const invalidate = useInvalidateCatalogue();
   return useMutation({
-    mutationFn: (data: EoLinkTypeRequest) => eoLinkTypeApi.create(data),
+    mutationFn: (data: PlatformLinkTypeRequest) =>
+      platformLinkTypeApi.create(data),
     onSuccess: invalidate,
   });
 }
@@ -550,8 +564,8 @@ export function useCreateEoLinkType() {
 export function useUpdateEoLinkType() {
   const invalidate = useInvalidateCatalogue();
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: EoLinkTypeRequest }) =>
-      eoLinkTypeApi.update(id, data),
+    mutationFn: ({ id, data }: { id: string; data: PlatformLinkTypeRequest }) =>
+      platformLinkTypeApi.update(id, data),
     onSuccess: invalidate,
   });
 }
@@ -559,7 +573,7 @@ export function useUpdateEoLinkType() {
 export function useDeleteEoLinkType() {
   const invalidate = useInvalidateCatalogue();
   return useMutation({
-    mutationFn: (id: string) => eoLinkTypeApi.remove(id),
+    mutationFn: (id: string) => platformLinkTypeApi.remove(id),
     onSuccess: invalidate,
   });
 }
@@ -572,14 +586,14 @@ export function useDeleteEoLinkType() {
  * Every workflow, for the association picker and for naming the current one.
  *
  * The workflows module's read: `workflows:view` and the `workflows` licence
- * feature, neither of which `eo:types:manage` implies. It is allowed to fail
+ * feature, neither of which `platform:types:manage` implies. It is allowed to fail
  * (`retry: false`) and the tab says so rather than showing an empty picker,
  * which would read as "there are no workflows". The client filters to the
- * `eo` record type; the API's own `record_type` filter is not relied on.
+ * `platform` record type; the API's own `record_type` filter is not relied on.
  */
 export function useEoWorkflows() {
   return useQuery({
-    queryKey: eoTypeKeys.workflows(),
+    queryKey: platformTypeKeys.workflows(),
     queryFn: () => workflowApi.list(false),
     staleTime: DESIGNER_STALE_MS,
     retry: false,
@@ -594,7 +608,7 @@ export function useEoWorkflows() {
  */
 export function useEoWorkflowGraph(workflowId?: string | null) {
   return useQuery({
-    queryKey: eoTypeKeys.workflowGraph(workflowId ?? ""),
+    queryKey: platformTypeKeys.workflowGraph(workflowId ?? ""),
     queryFn: async () => {
       const [states, transitions] = await Promise.all([
         workflowApi.listStates(workflowId as string),

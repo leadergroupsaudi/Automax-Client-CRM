@@ -16,7 +16,7 @@ import {
   type KpiSegmentationFilters,
 } from "../api/kpi";
 import apiClient from "../api/client";
-import type { EoFilePreviewState } from "./useEoRecords";
+import type { PlatformFilePreviewState } from "./useEoRecords";
 import type {
   PillarRequest,
   StrategicKPIRequest,
@@ -2162,12 +2162,12 @@ export const useDownloadKpiEvidence = () => {
 
 /**
  * View evidence. Previewable files (see kpiEngagementApi.fetchEvidenceForView)
- * come back as `preview`, to be shown in <EoFilePreviewFrame> (sandboxed).
+ * come back as `preview`, to be shown in <PlatformFilePreviewFrame> (sandboxed).
  * Anything else is saved, never rendered.
  */
 export const useViewKpiEvidence = () => {
   const { t } = useTranslation();
-  const [preview, setPreview] = useState<EoFilePreviewState | null>(null);
+  const [preview, setPreview] = useState<PlatformFilePreviewState | null>(null);
 
   const closePreview = useCallback(
     () =>
@@ -2199,7 +2199,7 @@ export const useViewKpiEvidence = () => {
         URL.revokeObjectURL(url);
         toast.info(
           t(
-            "eo.file.previewNotSupported",
+            "platform.file.previewNotSupported",
             "This kind of file cannot be previewed safely, so it was downloaded instead.",
           ),
         );

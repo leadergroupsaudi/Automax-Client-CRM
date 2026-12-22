@@ -21,7 +21,7 @@ import type { APIRequestContext, Page } from "@playwright/test";
  *  every total, is the server's own answer.
  *
  *  SERVER BYTES, OUTGOING PARAMETERS REWRITTEN: the page past the end.
- *  eoClampPaging clamps `page` to >= 1 and never to `total_pages`, so asking
+ *  platformClampPaging clamps `page` to >= 1 and never to `total_pages`, so asking
  *  for a page beyond the last is a SUCCESSFUL read returning an empty array
  *  with the record's real total. Nothing is fabricated; the request is.
  *
@@ -75,7 +75,7 @@ async function discoverFresh(request: APIRequestContext): Promise<Discovered> {
   const jwt = await token(request);
   const headers = { Authorization: `Bearer ${jwt}` };
 
-  const typesRes = await request.get(`${API}/admin/eo-record-types`, {
+  const typesRes = await request.get(`${API}/admin/platform-record-types`, {
     headers,
   });
   expect(typesRes.ok()).toBeTruthy();
@@ -83,7 +83,7 @@ async function discoverFresh(request: APIRequestContext): Promise<Discovered> {
     (await typesRes.json()).data ?? [];
   const keyById = new Map(types.map((ty) => [ty.id, ty.key]));
 
-  const recordsRes = await request.get(`${API}/eo-records?limit=100`, {
+  const recordsRes = await request.get(`${API}/platform-records?limit=100`, {
     headers,
   });
   expect(recordsRes.ok()).toBeTruthy();
@@ -95,14 +95,14 @@ async function discoverFresh(request: APIRequestContext): Promise<Discovered> {
   // below — the exact class of defect this file is about, in the file itself.
   const childrenOf = async (id: string) => {
     const res = await request.get(
-      `${API}/eo-records/${id}/children?limit=100`,
+      `${API}/platform-records/${id}/children?limit=100`,
       {
         headers,
       },
     );
     expect(
       res.ok(),
-      `GET /eo-records/${id}/children answered ${res.status()}`,
+      `GET /platform-records/${id}/children answered ${res.status()}`,
     ).toBeTruthy();
     const body = await res.json();
     return {
@@ -169,13 +169,13 @@ async function discoverFresh(request: APIRequestContext): Promise<Discovered> {
 const childrenTab = (page: Page) =>
   page.getByRole("button", { name: /^(Children|السجلات الفرعية)/ });
 
-const panel = (page: Page) => page.locator("#eo-children-panel");
+const panel = (page: Page) => page.locator("#platform-children-panel");
 
 const rows = (page: Page) => panel(page).locator("tbody > tr");
 
 /** Rewrite only the outgoing page SIZE, so a seeded record pages at all. */
 async function pageAtThree(page: Page) {
-  await page.route("**/api/v1/eo-records/*/children*", (route) => {
+  await page.route("**/api/v1/platform-records/*/children*", (route) => {
     const url = new URL(route.request().url());
     url.searchParams.set("limit", String(PAGED));
     return route.continue({ url: url.toString() });
@@ -206,7 +206,7 @@ test.describe("EO record detail — the children tab", () => {
     const { childless } = await discover(request);
 
     await loginAs("admin");
-    await page.goto(`/eo/${childless.typeKey}/${childless.id}`);
+    await page.goto(`/platform/${childless.typeKey}/${childless.id}`);
 
     // No badge: a count of nothing is not worth printing.
     await expect(childrenTab(page).locator("span")).toHaveCount(0);
@@ -232,7 +232,7 @@ test.describe("EO record detail — the children tab", () => {
     const fixture = nested.child;
 
     let failing = true;
-    await page.route("**/api/v1/eo-records/*/children*", (route) =>
+    await page.route("**/api/v1/platform-records/*/children*", (route) =>
       failing
         ? route.fulfill({
             status: 500,
@@ -243,7 +243,7 @@ test.describe("EO record detail — the children tab", () => {
     );
 
     await loginAs("admin");
-    await page.goto(`/eo/${fixture.typeKey}/${fixture.id}`);
+    await page.goto(`/platform/${fixture.typeKey}/${fixture.id}`);
     // No badge off a failed read either: "0" would say "this record has no
     // children" in the one case where the page does not know.
     await expect(childrenTab(page).locator("span")).toHaveCount(0);
@@ -287,7 +287,7 @@ test.describe("EO record detail — the children tab", () => {
     const { nested } = await discover(request);
     const fixture = nested.parent;
 
-    await page.route("**/api/v1/eo-records/*/children*", (route) => {
+    await page.route("**/api/v1/platform-records/*/children*", (route) => {
       const url = new URL(route.request().url());
       url.searchParams.set("limit", String(PAGED));
       if (url.searchParams.get("page") === "2")
@@ -296,7 +296,7 @@ test.describe("EO record detail — the children tab", () => {
     });
 
     await loginAs("admin");
-    await page.goto(`/eo/${fixture.typeKey}/${fixture.id}`);
+    await page.goto(`/platform/${fixture.typeKey}/${fixture.id}`);
     await childrenTab(page).click();
     await expect(rows(page)).toHaveCount(PAGED);
 
@@ -341,7 +341,7 @@ test.describe("EO record detail — the children tab", () => {
     await pageAtThree(page);
 
     await loginAs("admin");
-    await page.goto(`/eo/${parent.typeKey}/${parent.id}`);
+    await page.goto(`/platform/${parent.typeKey}/${parent.id}`);
     await childrenTab(page).click();
     await expect(panel(page)).toContainText("Page 1 of");
     await page.getByRole("button", { name: /^Next$/ }).click();
@@ -382,15 +382,18 @@ test.describe("EO record detail — the children tab", () => {
       "the parent and the child must differ in how many children they have, or a leaked total would be indistinguishable",
     ).not.toBe(parent.total);
 
-    await page.route("**/api/v1/eo-records/*/children*", async (route) => {
-      if (route.request().url().includes(child.id)) {
-        await new Promise((resolve) => setTimeout(resolve, 3000));
-      }
-      return route.continue();
-    });
+    await page.route(
+      "**/api/v1/platform-records/*/children*",
+      async (route) => {
+        if (route.request().url().includes(child.id)) {
+          await new Promise((resolve) => setTimeout(resolve, 3000));
+        }
+        return route.continue();
+      },
+    );
 
     await loginAs("admin");
-    await page.goto(`/eo/${parent.typeKey}/${parent.id}`);
+    await page.goto(`/platform/${parent.typeKey}/${parent.id}`);
     await childrenTab(page).click();
     await expect(rows(page)).toHaveCount(parent.total);
     await expect(childrenTab(page).locator("span")).toHaveText(

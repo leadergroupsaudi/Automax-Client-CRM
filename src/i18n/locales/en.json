@@ -6476,7 +6476,7 @@
     "rowsPerPage": "Rows per page",
     "expandRow": "Show details"
   },
-  "eo": {
+  "platform": {
     "changeReason": {
       "title": "Review your changes",
       "subtitle": "Tell us why you are making these changes. The reason is saved in the record's history.",
@@ -6989,7 +6989,7 @@
         "statesUnavailable": "This record type's workflow states could not be read.",
         "formula": "Formula",
         "recomputeOn": "Recompute on",
-        "recomputeOnHint": "A JSON array of dependencies, for example: [{\"type\":\"eo_task\",\"field\":\"completion_rate\",\"scope\":\"child\",\"aggregates\":[\"avg\"]}]",
+        "recomputeOnHint": "A JSON array of dependencies, for example: [{\"type\":\"platform_task\",\"field\":\"completion_rate\",\"scope\":\"child\",\"aggregates\":[\"avg\"]}]",
         "sortOrder": "Sort order",
         "lockedAfter": "Locked after state",
         "neverLocked": "Never locked",

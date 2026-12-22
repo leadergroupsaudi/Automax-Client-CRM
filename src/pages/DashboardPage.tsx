@@ -252,20 +252,20 @@ export const DashboardPage: React.FC = () => {
       licenseFeature: "goals",
     },
     {
-      title: t("eo.dashboard.title", "Executive Office"),
-      subtitle: t("eo.dashboard.subtitle", "Correspondence & directives"),
+      title: t("platform.dashboard.title", "Executive Office"),
+      subtitle: t("platform.dashboard.subtitle", "Correspondence & directives"),
       description: t(
-        "eo.dashboard.description",
+        "platform.dashboard.description",
         "Track directives, memos and executive records",
       ),
-      href: "/eo",
+      href: "/platform",
       icon: Briefcase,
       gradient: "from-[#6366F1] to-[#4338CA]",
       shadowColor: "shadow-indigo-500/20",
-      // The backend issues no `dashboard:eo` permission (checked against
-      // internal/database/postgres.go), so the card is gated on eo:view.
+      // The backend issues no `dashboard:platform` permission (checked against
+      // internal/database/postgres.go), so the card is gated on platform:view.
       permissions: [PERMISSIONS.EO_VIEW],
-      licenseFeature: "eo_platform",
+      licenseFeature: "platform_platform",
     },
   ];
 

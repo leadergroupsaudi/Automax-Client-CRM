@@ -9,73 +9,76 @@ import {
 } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
-  eoFileApi,
-  eoRecordApi,
-  eoRecordTypeApi,
-  eoWorkflowApi,
-} from "../api/eoRecords";
+  platformFileApi,
+  platformRecordApi,
+  platformRecordTypeApi,
+  platformWorkflowApi,
+} from "../api/platformRecords";
 import {
-  eoDocumentaDisabledMessage,
-  eoErrorMessage,
+  platformDocumentaDisabledMessage,
+  platformErrorMessage,
   resolveEffectiveFields,
-} from "../lib/eoFields";
-import { eoTrackerKeys } from "./useEoTracker";
+} from "../lib/platformFields";
+import { platformTrackerKeys } from "./useEoTracker";
 import type {
-  EoDocumentaStatus,
-  EoFieldDefinition,
-  EoRecordFilter,
-  EoRecordSearchBody,
-  EoRecordCreateRequest,
-  EoRecordFile,
-  EoRecordListResponse,
-  EoRecordUpdateRequest,
-  EoRecordType,
-  EoTransitionRequest,
-  EoWorkflowState,
-} from "../types/eoRecord";
+  PlatformDocumentaStatus,
+  PlatformFieldDefinition,
+  PlatformRecordFilter,
+  PlatformRecordSearchBody,
+  PlatformRecordCreateRequest,
+  PlatformRecordFile,
+  PlatformRecordListResponse,
+  PlatformRecordUpdateRequest,
+  PlatformRecordType,
+  PlatformTransitionRequest,
+  PlatformWorkflowState,
+} from "../types/platformRecord";
 import type { Department, User } from "../types";
 
 // ──────────────────────────────────────────────────
 // Query Keys
 // ──────────────────────────────────────────────────
 
-export const eoKeys = {
-  all: ["eo"] as const,
-  types: () => [...eoKeys.all, "record-types"] as const,
+export const platformKeys = {
+  all: ["platform"] as const,
+  types: () => [...platformKeys.all, "record-types"] as const,
   typeFields: (typeId: string) =>
-    [...eoKeys.all, "record-type-fields", typeId] as const,
+    [...platformKeys.all, "record-type-fields", typeId] as const,
   states: (workflowId: string) =>
-    [...eoKeys.all, "workflow-states", workflowId] as const,
-  lists: () => [...eoKeys.all, "list"] as const,
-  list: (filter: EoRecordFilter) => [...eoKeys.lists(), filter] as const,
-  search: (body: EoRecordSearchBody) =>
-    [...eoKeys.all, "search", body] as const,
-  myAssigned: (filter: EoRecordFilter) =>
-    [...eoKeys.all, "my-assigned", filter] as const,
-  details: () => [...eoKeys.all, "detail"] as const,
-  detail: (id: string) => [...eoKeys.details(), id] as const,
-  transitions: (id: string) => [...eoKeys.all, "transitions", id] as const,
-  childrenOf: (id: string) => [...eoKeys.all, "children", id] as const,
+    [...platformKeys.all, "workflow-states", workflowId] as const,
+  lists: () => [...platformKeys.all, "list"] as const,
+  list: (filter: PlatformRecordFilter) =>
+    [...platformKeys.lists(), filter] as const,
+  search: (body: PlatformRecordSearchBody) =>
+    [...platformKeys.all, "search", body] as const,
+  myAssigned: (filter: PlatformRecordFilter) =>
+    [...platformKeys.all, "my-assigned", filter] as const,
+  details: () => [...platformKeys.all, "detail"] as const,
+  detail: (id: string) => [...platformKeys.details(), id] as const,
+  transitions: (id: string) =>
+    [...platformKeys.all, "transitions", id] as const,
+  childrenOf: (id: string) => [...platformKeys.all, "children", id] as const,
   children: (id: string, page: number, typeId?: string) =>
-    [...eoKeys.childrenOf(id), typeId ?? "all", page] as const,
+    [...platformKeys.childrenOf(id), typeId ?? "all", page] as const,
   // historyOf is the PREFIX of every history page, so one invalidation
   // reaches page 7 of a trail as well as page 1 — see useExecuteEoTransition.
-  historyOf: (id: string) => [...eoKeys.all, "history", id] as const,
+  historyOf: (id: string) => [...platformKeys.all, "history", id] as const,
   history: (id: string, page: number) =>
-    [...eoKeys.historyOf(id), page] as const,
-  documenta: () => [...eoKeys.all, "documenta-status"] as const,
-  files: (recordId: string) => [...eoKeys.all, "files", recordId] as const,
+    [...platformKeys.historyOf(id), page] as const,
+  documenta: () => [...platformKeys.all, "documenta-status"] as const,
+  files: (recordId: string) =>
+    [...platformKeys.all, "files", recordId] as const,
   fileImage: (recordId: string, fileId: string) =>
-    [...eoKeys.all, "file-image", recordId, fileId] as const,
-  directory: () => [...eoKeys.all, "directory"] as const,
+    [...platformKeys.all, "file-image", recordId, fileId] as const,
+  directory: () => [...platformKeys.all, "directory"] as const,
 };
 
 const EO_DIRECTORY_STALE_MS = 5 * 60 * 1000;
 
 export function useEoUserDirectory(enabled = true) {
   return useQuery({
-    queryKey: eoKeys.directory(),
-    queryFn: () => eoRecordApi.directory(),
+    queryKey: platformKeys.directory(),
+    queryFn: () => platformRecordApi.directory(),
     enabled,
     staleTime: EO_DIRECTORY_STALE_MS,
     retry: false,
@@ -85,8 +88,8 @@ export function useEoUserDirectory(enabled = true) {
 
 export function useEoDepartmentDirectory(enabled = true) {
   return useQuery({
-    queryKey: eoKeys.directory(),
-    queryFn: () => eoRecordApi.directory(),
+    queryKey: platformKeys.directory(),
+    queryFn: () => platformRecordApi.directory(),
     enabled,
     staleTime: EO_DIRECTORY_STALE_MS,
     retry: false,
@@ -117,8 +120,8 @@ const EO_CATALOGUE_GC_MS = 30 * 60 * 1000;
 
 export function useEoRecordTypes() {
   return useQuery({
-    queryKey: eoKeys.types(),
-    queryFn: () => eoRecordTypeApi.list(),
+    queryKey: platformKeys.types(),
+    queryFn: () => platformRecordTypeApi.list(),
     staleTime: EO_CATALOGUE_STALE_MS,
     gcTime: EO_CATALOGUE_GC_MS,
   });
@@ -128,11 +131,11 @@ export function useEoRecordTypes() {
  * The effective field set for one record type: its own definitions merged with
  * every ancestor's. The server has no endpoint for this, so the ancestors'
  * definitions are fetched alongside and merged here by the same rules the
- * server uses (see lib/eoFields.ts).
+ * server uses (see lib/platformFields.ts).
  */
 export function useEoEffectiveFields(typeId?: string) {
   const typesQuery = useEoRecordTypes();
-  const allTypes = useMemo<EoRecordType[]>(
+  const allTypes = useMemo<PlatformRecordType[]>(
     () => typesQuery.data?.data ?? [],
     [typesQuery.data],
   );
@@ -158,8 +161,8 @@ export function useEoEffectiveFields(typeId?: string) {
 
   const fieldQueries = useQueries({
     queries: chainIds.map((id) => ({
-      queryKey: eoKeys.typeFields(id),
-      queryFn: () => eoRecordTypeApi.listFields(id),
+      queryKey: platformKeys.typeFields(id),
+      queryFn: () => platformRecordTypeApi.listFields(id),
       // Same window as the catalogue, for the same reason: a field added in
       // the designer must reach an open tab without a hard reload.
       staleTime: EO_CATALOGUE_STALE_MS,
@@ -170,9 +173,9 @@ export function useEoEffectiveFields(typeId?: string) {
   // useQueries returns a new array identity each render; key the memo off the
   // ids and the settled/raw payloads instead.
   const defsSignature = fieldQueries.map((q) => q.dataUpdatedAt).join(",");
-  const fields = useMemo<EoFieldDefinition[]>(() => {
+  const fields = useMemo<PlatformFieldDefinition[]>(() => {
     if (!typeId) return [];
-    const defsByTypeId = new Map<string, EoFieldDefinition[]>();
+    const defsByTypeId = new Map<string, PlatformFieldDefinition[]>();
     chainIds.forEach((id, i) => {
       defsByTypeId.set(id, fieldQueries[i]?.data?.data ?? []);
     });
@@ -201,8 +204,8 @@ export function useEoEffectiveFields(typeId?: string) {
  */
 export function useEoWorkflowStates(workflowId?: string | null) {
   return useQuery({
-    queryKey: eoKeys.states(workflowId ?? ""),
-    queryFn: () => eoWorkflowApi.listStates(workflowId as string),
+    queryKey: platformKeys.states(workflowId ?? ""),
+    queryFn: () => platformWorkflowApi.listStates(workflowId as string),
     enabled: !!workflowId,
     staleTime: Infinity,
     gcTime: Infinity,
@@ -214,8 +217,8 @@ export function useEoWorkflowStates(workflowId?: string | null) {
 export function useEoStateMap(workflowIds: string[]) {
   const queries = useQueries({
     queries: workflowIds.map((id) => ({
-      queryKey: eoKeys.states(id),
-      queryFn: () => eoWorkflowApi.listStates(id),
+      queryKey: platformKeys.states(id),
+      queryFn: () => platformWorkflowApi.listStates(id),
       staleTime: Infinity,
       gcTime: Infinity,
       retry: false,
@@ -224,7 +227,7 @@ export function useEoStateMap(workflowIds: string[]) {
 
   const signature = queries.map((q) => q.dataUpdatedAt).join(",");
   return useMemo(() => {
-    const map = new Map<string, EoWorkflowState>();
+    const map = new Map<string, PlatformWorkflowState>();
     for (const q of queries) {
       for (const s of q.data?.data ?? []) map.set(s.id, s);
     }
@@ -243,23 +246,23 @@ export function useEoStateMap(workflowIds: string[]) {
  * cannot be conditional) while only one of them is the route's own: without
  * it, every register render fired two full list requests and discarded one.
  */
-interface EoListQueryOptions {
+interface PlatformListQueryOptions {
   enabled?: boolean;
 }
 
 export function useEoRecords(
-  filter: EoRecordFilter = {},
-  options: EoListQueryOptions = {},
+  filter: PlatformRecordFilter = {},
+  options: PlatformListQueryOptions = {},
 ) {
   return useQuery({
-    queryKey: eoKeys.list(filter),
-    queryFn: () => eoRecordApi.list(filter),
+    queryKey: platformKeys.list(filter),
+    queryFn: () => platformRecordApi.list(filter),
     enabled: options.enabled ?? true,
   });
 }
 
 /**
- * POST /eo-records/search — the only list route that binds a BODY, which is
+ * POST /platform-records/search — the only list route that binds a BODY, which is
  * what lets the record picker send `record_type_id` as the []string the
  * handler's filter actually declares (the GET form needs repeated params).
  *
@@ -267,42 +270,48 @@ export function useEoRecords(
  * dropdown is opened, and keepPreviousData stops the result list blanking
  * between keystrokes while the debounced term catches up.
  */
-export function useEoRecordSearch(body: EoRecordSearchBody, enabled = true) {
+export function useEoRecordSearch(
+  body: PlatformRecordSearchBody,
+  enabled = true,
+) {
   return useQuery({
-    queryKey: eoKeys.search(body),
+    queryKey: platformKeys.search(body),
     queryFn: () =>
-      eoRecordApi.search(body as unknown as Record<string, unknown>),
+      platformRecordApi.search(body as unknown as Record<string, unknown>),
     enabled,
     placeholderData: keepPreviousData,
   });
 }
 
 export function useEoMyAssigned(
-  filter: EoRecordFilter = {},
-  options: EoListQueryOptions = {},
+  filter: PlatformRecordFilter = {},
+  options: PlatformListQueryOptions = {},
 ) {
   return useQuery({
-    queryKey: eoKeys.myAssigned(filter),
-    queryFn: () => eoRecordApi.myAssigned(filter),
+    queryKey: platformKeys.myAssigned(filter),
+    queryFn: () => platformRecordApi.myAssigned(filter),
     enabled: options.enabled ?? true,
   });
 }
 
-interface EoRecordQueryOptions {
+interface PlatformRecordQueryOptions {
   /**
    * Whether a refused read is worth retrying. The detail PAGE wants the
    * default (a flaky network should not look like a missing record); a
-   * SPECULATIVE read does not — see the `link` resolution in EoFieldValue,
+   * SPECULATIVE read does not — see the `link` resolution in PlatformFieldValue,
    * where a 403 is the expected answer for a record the reader may not see
    * and retrying it only multiplies the refusals.
    */
   retry?: boolean;
 }
 
-export function useEoRecord(id: string, options: EoRecordQueryOptions = {}) {
+export function useEoRecord(
+  id: string,
+  options: PlatformRecordQueryOptions = {},
+) {
   return useQuery({
-    queryKey: eoKeys.detail(id),
-    queryFn: () => eoRecordApi.getById(id),
+    queryKey: platformKeys.detail(id),
+    queryFn: () => platformRecordApi.getById(id),
     enabled: !!id,
     ...(options.retry === undefined ? {} : { retry: options.retry }),
   });
@@ -310,8 +319,8 @@ export function useEoRecord(id: string, options: EoRecordQueryOptions = {}) {
 
 export function useEoTransitions(id: string) {
   return useQuery({
-    queryKey: eoKeys.transitions(id),
-    queryFn: () => eoRecordApi.getAvailableTransitions(id),
+    queryKey: platformKeys.transitions(id),
+    queryFn: () => platformRecordApi.getAvailableTransitions(id),
     enabled: !!id,
   });
 }
@@ -319,8 +328,8 @@ export function useEoTransitions(id: string) {
 /**
  * The direct children of one record — a PAGINATED list, not an array.
  *
- * GET /eo-records/:id/children is routed through the handler's shared `list`
- * (eo_record_handler.go Children), so it clamps page and limit and answers
+ * GET /platform-records/:id/children is routed through the handler's shared `list`
+ * (platform_record_handler.go Children), so it clamps page and limit and answers
  * with the same {data, page, limit, total_items, total_pages} envelope the
  * register does. The default limit is 20. This hook was written as though the
  * route returned every child, so a Directive with thirty Tasks showed twenty
@@ -345,23 +354,23 @@ export const EO_CHILDREN_PAGE_SIZE = 20;
  * false statement about both.
  *
  * Children carry `parent_record_id` and the server sets it to the parent that
- * was asked for (verified on the wire: GET /eo-records/:id/children returns
+ * was asked for (verified on the wire: GET /platform-records/:id/children returns
  * rows whose `parent_record_id` equals `:id`), so the question is answerable
  * from the data itself rather than from a remembered id. Same record, keep the
  * placeholder; different record, or a previous page too empty to tell, drop it
  * and let the spinner say the read is in flight.
  */
 const sameChildrenPlaceholder =
-  (id: string) => (previous: EoRecordListResponse | undefined) =>
+  (id: string) => (previous: PlatformRecordListResponse | undefined) =>
     previous && previous.data[0]?.parent_record_id === id
       ? previous
       : undefined;
 
 export function useEoChildren(id: string, page = 1, typeId?: string) {
   return useQuery({
-    queryKey: eoKeys.children(id, page, typeId),
+    queryKey: platformKeys.children(id, page, typeId),
     queryFn: () =>
-      eoRecordApi.getChildren(id, {
+      platformRecordApi.getChildren(id, {
         page,
         limit: EO_CHILDREN_PAGE_SIZE,
         record_type_id: typeId ? [typeId] : undefined,
@@ -384,9 +393,10 @@ export function useEoChildren(id: string, page = 1, typeId?: string) {
 export function useCreateEoRecord() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (data: EoRecordCreateRequest) => eoRecordApi.create(data),
+    mutationFn: (data: PlatformRecordCreateRequest) =>
+      platformRecordApi.create(data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: eoKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: platformKeys.lists() });
     },
   });
 }
@@ -394,18 +404,27 @@ export function useCreateEoRecord() {
 export function useUpdateEoRecord() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: EoRecordUpdateRequest }) =>
-      eoRecordApi.update(id, data),
+    mutationFn: ({
+      id,
+      data,
+    }: {
+      id: string;
+      data: PlatformRecordUpdateRequest;
+    }) => platformRecordApi.update(id, data),
     onSuccess: (_data, variables) => {
-      queryClient.invalidateQueries({ queryKey: eoKeys.lists() });
-      queryClient.invalidateQueries({ queryKey: eoKeys.detail(variables.id) });
+      queryClient.invalidateQueries({ queryKey: platformKeys.lists() });
+      queryClient.invalidateQueries({
+        queryKey: platformKeys.detail(variables.id),
+      });
       // An update journals a row of its own (the values diff, under the
       // change reason), so the trail on screen is stale the moment it saves.
       queryClient.invalidateQueries({
-        queryKey: eoKeys.historyOf(variables.id),
+        queryKey: platformKeys.historyOf(variables.id),
       });
       // File fields are record values: an upload or removal changes the list.
-      queryClient.invalidateQueries({ queryKey: eoKeys.files(variables.id) });
+      queryClient.invalidateQueries({
+        queryKey: platformKeys.files(variables.id),
+      });
     },
   });
 }
@@ -413,28 +432,37 @@ export function useUpdateEoRecord() {
 export function useExecuteEoTransition() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: EoTransitionRequest }) =>
-      eoRecordApi.transition(id, data),
+    mutationFn: ({
+      id,
+      data,
+    }: {
+      id: string;
+      data: PlatformTransitionRequest;
+    }) => platformRecordApi.transition(id, data),
     onSuccess: (_data, variables) => {
-      queryClient.invalidateQueries({ queryKey: eoKeys.lists() });
-      queryClient.invalidateQueries({ queryKey: eoKeys.detail(variables.id) });
+      queryClient.invalidateQueries({ queryKey: platformKeys.lists() });
       queryClient.invalidateQueries({
-        queryKey: eoKeys.transitions(variables.id),
+        queryKey: platformKeys.detail(variables.id),
+      });
+      queryClient.invalidateQueries({
+        queryKey: platformKeys.transitions(variables.id),
       });
       // A move can attach files too (e.g. completion evidence at closure).
-      queryClient.invalidateQueries({ queryKey: eoKeys.files(variables.id) });
+      queryClient.invalidateQueries({
+        queryKey: platformKeys.files(variables.id),
+      });
       // Every page of the children tab, not just the one on screen.
       queryClient.invalidateQueries({
-        queryKey: eoKeys.childrenOf(variables.id),
+        queryKey: platformKeys.childrenOf(variables.id),
       });
       // And every page of the history tab: the move JUST WROTE a row there.
       // Without this the trail an officer is looking at silently omits the
       // step they have this second taken.
       queryClient.invalidateQueries({
-        queryKey: eoKeys.historyOf(variables.id),
+        queryKey: platformKeys.historyOf(variables.id),
       });
       // The hierarchy and tracker tabs show the states of this record too.
-      queryClient.invalidateQueries({ queryKey: eoTrackerKeys.all });
+      queryClient.invalidateQueries({ queryKey: platformTrackerKeys.all });
     },
     // NO onError toast. A transition refusal is usually
     // `{success:false, errors:{field_key: message}}` with no message beside
@@ -449,7 +477,7 @@ export function useExecuteEoTransition() {
 // ──────────────────────────────────────────────────
 
 /** Nothing has told us otherwise yet. */
-const EO_DOCUMENTA_ASSUMED: EoDocumentaStatus = { available: true };
+const EO_DOCUMENTA_ASSUMED: PlatformDocumentaStatus = { available: true };
 
 /**
  * Whether EO documents can be stored in this deployment.
@@ -464,9 +492,9 @@ const EO_DOCUMENTA_ASSUMED: EoDocumentaStatus = { available: true };
  * query exists purely as a SUBSCRIPTION to a cache entry the mutation below
  * writes.
  */
-export function useEoDocumentaStatus(): EoDocumentaStatus {
-  const { data } = useQuery<EoDocumentaStatus>({
-    queryKey: eoKeys.documenta(),
+export function useEoDocumentaStatus(): PlatformDocumentaStatus {
+  const { data } = useQuery<PlatformDocumentaStatus>({
+    queryKey: platformKeys.documenta(),
     queryFn: async () => EO_DOCUMENTA_ASSUMED,
     enabled: false,
     staleTime: Infinity,
@@ -476,7 +504,7 @@ export function useEoDocumentaStatus(): EoDocumentaStatus {
 }
 
 /**
- * POST /eo-records/:id/files — the only way to obtain a Documenta file id.
+ * POST /platform-records/:id/files — the only way to obtain a Documenta file id.
  *
  * No toast and no onError beyond the status flag: the refusals are per-field
  * facts (503 the deployment, 409 this record's missing folder, 502 an
@@ -489,21 +517,27 @@ export function useUploadEoRecordFile() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ recordId, file }: { recordId: string; file: File }) =>
-      eoFileApi.upload(recordId, file),
+      platformFileApi.upload(recordId, file),
     onSuccess: () => {
-      queryClient.setQueryData<EoDocumentaStatus>(eoKeys.documenta(), {
-        available: true,
-      });
+      queryClient.setQueryData<PlatformDocumentaStatus>(
+        platformKeys.documenta(),
+        {
+          available: true,
+        },
+      );
     },
     onError: (error: unknown) => {
       // The PAYLOAD decides, not the status: a proxy's bare 503 is a network
       // failure of this one upload, not a statement about the deployment.
-      const disabled = eoDocumentaDisabledMessage(error);
+      const disabled = platformDocumentaDisabledMessage(error);
       if (disabled) {
-        queryClient.setQueryData<EoDocumentaStatus>(eoKeys.documenta(), {
-          available: false,
-          message: disabled,
-        });
+        queryClient.setQueryData<PlatformDocumentaStatus>(
+          platformKeys.documenta(),
+          {
+            available: false,
+            message: disabled,
+          },
+        );
       }
     },
   });
@@ -532,7 +566,7 @@ export const baseMimeType = (type: string | undefined): string =>
   (type ?? "").split(";")[0].trim().toLowerCase();
 
 /** What a preview is currently showing, as an object URL the frame loads. */
-export interface EoFilePreviewState {
+export interface PlatformFilePreviewState {
   url: string;
   name: string;
   type: string;
@@ -590,7 +624,7 @@ export function useEoFileActions(recordId?: string) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [preview, setPreview] = useState<EoFilePreviewState | null>(null);
+  const [preview, setPreview] = useState<PlatformFilePreviewState | null>(null);
 
   /**
    * A READ refused for the same deployment reason teaches the shared flag
@@ -599,12 +633,15 @@ export function useEoFileActions(recordId?: string) {
    * download was being refused for exactly the reason the dropzone hides.
    */
   const noteDocumentaRefusal = (error: unknown) => {
-    const disabled = eoDocumentaDisabledMessage(error);
+    const disabled = platformDocumentaDisabledMessage(error);
     if (disabled) {
-      queryClient.setQueryData<EoDocumentaStatus>(eoKeys.documenta(), {
-        available: false,
-        message: disabled,
-      });
+      queryClient.setQueryData<PlatformDocumentaStatus>(
+        platformKeys.documenta(),
+        {
+          available: false,
+          message: disabled,
+        },
+      );
     }
   };
 
@@ -632,13 +669,13 @@ export function useEoFileActions(recordId?: string) {
    * genuinely absent AND the caller knew no name.
    */
   const savedAs = (served?: string, known?: string) =>
-    served || known || t("eo.file.defaultName", "attachment");
+    served || known || t("platform.file.defaultName", "attachment");
 
   const download = async (fileId: string, fileName?: string) => {
     if (!recordId) return;
     setBusyId(fileId);
     try {
-      const { blob, fileName: served } = await eoFileApi.download(
+      const { blob, fileName: served } = await platformFileApi.download(
         recordId,
         fileId,
       );
@@ -646,9 +683,9 @@ export function useEoFileActions(recordId?: string) {
     } catch (error: unknown) {
       noteDocumentaRefusal(error);
       toast.error(
-        eoErrorMessage(
+        platformErrorMessage(
           error,
-          t("eo.file.downloadFailed", "Could not open that file"),
+          t("platform.file.downloadFailed", "Could not open that file"),
         ),
       );
     } finally {
@@ -666,7 +703,7 @@ export function useEoFileActions(recordId?: string) {
     if (!recordId) return;
     setBusyId(fileId);
     try {
-      const { blob, fileName: served } = await eoFileApi.preview(
+      const { blob, fileName: served } = await platformFileApi.preview(
         recordId,
         fileId,
       );
@@ -678,7 +715,7 @@ export function useEoFileActions(recordId?: string) {
         saveBlob(new Blob([blob], { type: "application/octet-stream" }), name);
         toast.info(
           t(
-            "eo.file.previewNotSupported",
+            "platform.file.previewNotSupported",
             "This kind of file cannot be previewed safely, so it was downloaded instead.",
           ),
         );
@@ -691,9 +728,9 @@ export function useEoFileActions(recordId?: string) {
     } catch (error: unknown) {
       noteDocumentaRefusal(error);
       toast.error(
-        eoErrorMessage(
+        platformErrorMessage(
           error,
-          t("eo.file.previewFailed", "Could not preview that file"),
+          t("platform.file.previewFailed", "Could not preview that file"),
         ),
       );
     } finally {
@@ -717,21 +754,21 @@ export const EO_THUMBNAIL_TYPES = new Set([
 ]);
 
 /**
- * Every file the record holds, as metadata only: GET /eo-records/:id/files.
+ * Every file the record holds, as metadata only: GET /platform-records/:id/files.
  * Refreshed by useUpdateEoRecord / useExecuteEoTransition, which are the only
  * ways a file joins or leaves a record.
  */
 export function useEoRecordFiles(recordId: string | undefined) {
   return useQuery({
-    queryKey: eoKeys.files(recordId ?? ""),
-    queryFn: async (): Promise<EoRecordFile[]> =>
-      (await eoFileApi.list(recordId!)).data ?? [],
+    queryKey: platformKeys.files(recordId ?? ""),
+    queryFn: async (): Promise<PlatformRecordFile[]> =>
+      (await platformFileApi.list(recordId!)).data ?? [],
     enabled: !!recordId,
   });
 }
 
 /** Whether a listed file can be shown as an <img>. */
-export const isEoThumbnailFile = (file: EoRecordFile): boolean =>
+export const isEoThumbnailFile = (file: PlatformRecordFile): boolean =>
   !file.unavailable && EO_THUMBNAIL_TYPES.has(baseMimeType(file.mime_type));
 
 /**
@@ -744,13 +781,13 @@ export const isEoThumbnailFile = (file: EoRecordFile): boolean =>
  */
 export function useEoImageBlob(
   recordId: string | undefined,
-  file: EoRecordFile | undefined,
+  file: PlatformRecordFile | undefined,
 ) {
   const isImage = !!file && isEoThumbnailFile(file);
   return useQuery({
-    queryKey: eoKeys.fileImage(recordId ?? "", file?.id ?? ""),
+    queryKey: platformKeys.fileImage(recordId ?? "", file?.id ?? ""),
     queryFn: async (): Promise<Blob> => {
-      const { blob } = await eoFileApi.preview(recordId!, file!.id);
+      const { blob } = await platformFileApi.preview(recordId!, file!.id);
       return new Blob([blob], { type: baseMimeType(file!.mime_type) });
     },
     enabled: !!recordId && isImage,

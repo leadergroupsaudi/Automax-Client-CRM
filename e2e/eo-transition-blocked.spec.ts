@@ -1,6 +1,6 @@
 import { test, expect, USERS } from "./fixtures";
 import type { APIRequestContext, Page } from "@playwright/test";
-import { eoBlockedRefusal } from "../src/lib/eoBlocking";
+import { platformBlockedRefusal } from "../src/lib/platformBlocking";
 
 /**
  * Task F1 — a move the officer cannot make is shown as such, and why.
@@ -25,7 +25,7 @@ import { eoBlockedRefusal } from "../src/lib/eoBlocking";
  *
  * The pure branching (a hidden count alone, blocked with nothing said about by
  * what, and every non-409 refusal) has no natural data and is pinned in
- * `eo-blocking-contract.spec.ts` instead of being manufactured here.
+ * `platform-blocking-contract.spec.ts` instead of being manufactured here.
  */
 
 const API = "http://localhost:8080/api/v1";
@@ -53,12 +53,12 @@ const API = "http://localhost:8080/api/v1";
  * discovery assertions name what they wanted — but provisioning it correctly
  * first is quicker:
  *
- *  - the `Executive Office` role, or any role holding `eo:view`,
- *    `eo:transition` and the per-type `view`/`update` codes for the register
- *    that contains the blocked record (e.g. `eo:eo_incoming_correspondence:*`).
- *    Without `eo:transition` it cannot attempt the move that is refused.
- *  - **NOT** `eo:records:view_all_bodies`. That oversight grant short-circuits
- *    `applyEORecordVisibility`, so every blocker is visible, the hidden count
+ *  - the `Executive Office` role, or any role holding `platform:view`,
+ *    `platform:transition` and the per-type `view`/`update` codes for the register
+ *    that contains the blocked record (e.g. `platform:platform_incoming_correspondence:*`).
+ *    Without `platform:transition` it cannot attempt the move that is refused.
+ *  - **NOT** `platform:records:view_all_bodies`. That oversight grant short-circuits
+ *    `applyPlatformRecordVisibility`, so every blocker is visible, the hidden count
  *    is permanently zero, and the `both` shape becomes unreachable — the tests
  *    would then fail for a reason that has nothing to do with the code.
  *  - belonging to **no body that owns a blocking child**. Membership of the
@@ -78,20 +78,20 @@ const API = "http://localhost:8080/api/v1";
  * They fail rather than skip when the fixture account is absent — a skip
  * reports green and would hide the one case §7.11 exists for — so the failure
  * is kept and moved: `playwright.config.ts` excludes this tag from the
- * `chromium` project and gives it the `eo-restricted` project, which is asked
+ * `chromium` project and gives it the `platform-restricted` project, which is asked
  * for by name (`npm run test:e2e:restricted`). The default run is therefore
  * green out of the box and the §7.11 run is loud when its fixture is missing.
  * See `e2e/README.md` for how to provision the account.
  */
-const EO_RESTRICTED = "@eo-restricted";
+const EO_RESTRICTED = "@platform-restricted";
 
 const RESTRICTED_PROVISIONING = [
   "EO_RESTRICTED_EMAIL and EO_RESTRICTED_PASSWORD are not both set.",
   "These tests need a §7.11-restricted officer, because a blocker is only ever",
   "concealed — and blocking_hidden_count only ever non-zero — for a caller the",
   "register hides a record from. Provision an account that:",
-  "  * holds eo:view, eo:transition and the per-type view/update codes;",
-  "  * does NOT hold eo:records:view_all_bodies (it would make the hidden count",
+  "  * holds platform:view, platform:transition and the per-type view/update codes;",
+  "  * does NOT hold platform:records:view_all_bodies (it would make the hidden count",
   "    permanently zero);",
   "  * belongs to no body that owns a blocking child (no department will do);",
   "  * can see the record whose move is blocked.",
@@ -181,14 +181,14 @@ async function discoverFresh(
   const jwt = await token(request, who);
   const headers = { Authorization: `Bearer ${jwt}` };
 
-  const typesRes = await request.get(`${API}/admin/eo-record-types`, {
+  const typesRes = await request.get(`${API}/admin/platform-record-types`, {
     headers,
   });
   const types: { id: string; key: string }[] =
     (await typesRes.json()).data ?? [];
   const keyById = new Map(types.map((t) => [t.id, t.key]));
 
-  const recordsRes = await request.get(`${API}/eo-records?limit=100`, {
+  const recordsRes = await request.get(`${API}/platform-records?limit=100`, {
     headers,
   });
   const records: { id: string; record_type_id: string }[] =
@@ -199,7 +199,7 @@ async function discoverFresh(
     const typeKey = keyById.get(record.record_type_id);
     if (!typeKey) continue;
     const res = await request.get(
-      `${API}/eo-records/${record.id}/transitions`,
+      `${API}/platform-records/${record.id}/transitions`,
       { headers },
     );
     // A FAILED READ IS NOT AN EMPTY ONE. Taking `.data ?? []` off a refusal
@@ -209,7 +209,7 @@ async function discoverFresh(
     // the exact failure this spec exists to catch, in the spec itself.
     expect(
       res.ok(),
-      `GET /eo-records/${record.id}/transitions answered ${res.status()}`,
+      `GET /platform-records/${record.id}/transitions answered ${res.status()}`,
     ).toBeTruthy();
     const offered: {
       id: string;
@@ -279,7 +279,7 @@ test.describe("EO record detail — a move that cannot be made", () => {
     expect(blocked!.references.length).toBeGreaterThan(0);
 
     await loginAs("admin");
-    await page.goto(`/eo/${blocked!.typeKey}/${blocked!.id}`);
+    await page.goto(`/platform/${blocked!.typeKey}/${blocked!.id}`);
     await page.getByRole("button", { name: /move/i }).first().click();
 
     // The section is named in words, not signalled by colour.
@@ -309,7 +309,7 @@ test.describe("EO record detail — a move that cannot be made", () => {
 
     await useArabic(page);
     await loginAs("admin");
-    await page.goto(`/eo/${blocked!.typeKey}/${blocked!.id}`);
+    await page.goto(`/platform/${blocked!.typeKey}/${blocked!.id}`);
     await page
       .getByRole("button")
       .filter({ hasText: /نقل|move/i })
@@ -336,7 +336,7 @@ test.describe("EO record detail — a move that cannot be made", () => {
     ).toBeDefined();
 
     await loginAs("admin");
-    await page.goto(`/eo/${noMoves!.typeKey}/${noMoves!.id}`);
+    await page.goto(`/platform/${noMoves!.typeKey}/${noMoves!.id}`);
 
     const move = page.getByRole("button", { name: /move/i }).first();
     await expect(move).toBeVisible();
@@ -344,11 +344,11 @@ test.describe("EO record detail — a move that cannot be made", () => {
 
     // The reason is on the page, not in a tooltip — and the control that is
     // marked unavailable points at it.
-    const reason = page.locator("#eo-no-moves-reason");
+    const reason = page.locator("#platform-no-moves-reason");
     await expect(reason).toBeVisible();
     await expect(move).toHaveAttribute(
       "aria-describedby",
-      "eo-no-moves-reason",
+      "platform-no-moves-reason",
     );
 
     // `aria-disabled`, NOT `disabled`: the control stays focusable, so a
@@ -379,7 +379,7 @@ test.describe("EO record detail — a move that cannot be made", () => {
       expect(blocked!.references.length).toBeGreaterThan(0);
 
       await signIn(page, restricted);
-      await page.goto(`/eo/${blocked!.typeKey}/${blocked!.id}`);
+      await page.goto(`/platform/${blocked!.typeKey}/${blocked!.id}`);
       await page.getByRole("button", { name: /move/i }).first().click();
 
       const reason = page.locator("li", { hasText: /waiting on/i }).first();
@@ -415,7 +415,7 @@ test.describe("EO record detail — a move that cannot be made", () => {
     await loginAs("admin");
 
     // A record whose steps are all runnable carries the count.
-    await page.goto(`/eo/${allRunnable!.typeKey}/${allRunnable!.id}`);
+    await page.goto(`/platform/${allRunnable!.typeKey}/${allRunnable!.id}`);
     const withBadge = page.getByRole("button", { name: /move/i }).first();
     await expect(withBadge.locator("span")).toHaveText(
       String(allRunnable!.count),
@@ -424,7 +424,7 @@ test.describe("EO record detail — a move that cannot be made", () => {
     // A record whose only step is blocked carries none — the badge used to
     // count every offered step, so this one advertised a move the server
     // would refuse. Reverting it to `transitions.length` fails here.
-    await page.goto(`/eo/${blocked!.typeKey}/${blocked!.id}`);
+    await page.goto(`/platform/${blocked!.typeKey}/${blocked!.id}`);
     const noBadge = page.getByRole("button", { name: /move/i }).first();
     await expect(noBadge).toBeVisible();
     await expect(noBadge).toHaveText(/^\s*Move\s*$/);
@@ -447,26 +447,29 @@ test.describe("EO record detail — a move that cannot be made", () => {
       // including the refetch the refusal triggers — is the server's real,
       // blocked answer, and the POST is never touched.
       let first = true;
-      await page.route("**/api/v1/eo-records/*/transitions", async (route) => {
-        const res = await route.fetch();
-        const body = await res.json();
-        if (first) {
-          first = false;
-          for (const tr of body.data ?? []) {
-            delete tr.blocked;
-            delete tr.blocking_references;
-            delete tr.blocking_hidden_count;
+      await page.route(
+        "**/api/v1/platform-records/*/transitions",
+        async (route) => {
+          const res = await route.fetch();
+          const body = await res.json();
+          if (first) {
+            first = false;
+            for (const tr of body.data ?? []) {
+              delete tr.blocked;
+              delete tr.blocking_references;
+              delete tr.blocking_hidden_count;
+            }
           }
-        }
-        await route.fulfill({ response: res, body: JSON.stringify(body) });
-      });
+          await route.fulfill({ response: res, body: JSON.stringify(body) });
+        },
+      );
 
       await signIn(page, restricted);
-      await page.goto(`/eo/${blocked!.typeKey}/${blocked!.id}`);
+      await page.goto(`/platform/${blocked!.typeKey}/${blocked!.id}`);
       await page.getByRole("button", { name: /move/i }).first().click();
       await page.locator("div.grid > button").first().click();
       await page
-        .locator("#eo-transition-comment")
+        .locator("#platform-transition-comment")
         .fill("e2e: provoking the 409");
 
       const [refusal] = await Promise.all([
@@ -486,7 +489,7 @@ test.describe("EO record detail — a move that cannot be made", () => {
 
       // The real bytes, through the real parser.
       expect(
-        eoBlockedRefusal({
+        platformBlockedRefusal({
           response: { status: refusal.status(), data: body },
         }),
       ).toEqual({
@@ -533,27 +536,32 @@ test.describe("EO record detail — a move that cannot be made", () => {
       expect(blocked).toBeDefined();
 
       let first = true;
-      await page.route("**/api/v1/eo-records/*/transitions", async (route) => {
-        const res = await route.fetch();
-        const body = await res.json();
-        if (first) {
-          first = false;
-          for (const tr of body.data ?? []) {
-            delete tr.blocked;
-            delete tr.blocking_references;
-            delete tr.blocking_hidden_count;
+      await page.route(
+        "**/api/v1/platform-records/*/transitions",
+        async (route) => {
+          const res = await route.fetch();
+          const body = await res.json();
+          if (first) {
+            first = false;
+            for (const tr of body.data ?? []) {
+              delete tr.blocked;
+              delete tr.blocking_references;
+              delete tr.blocking_hidden_count;
+            }
+          } else {
+            body.data = [];
           }
-        } else {
-          body.data = [];
-        }
-        await route.fulfill({ response: res, body: JSON.stringify(body) });
-      });
+          await route.fulfill({ response: res, body: JSON.stringify(body) });
+        },
+      );
 
       await signIn(page, restricted);
-      await page.goto(`/eo/${blocked!.typeKey}/${blocked!.id}`);
+      await page.goto(`/platform/${blocked!.typeKey}/${blocked!.id}`);
       await page.getByRole("button", { name: /move/i }).first().click();
       await page.locator("div.grid > button").first().click();
-      await page.locator("#eo-transition-comment").fill("e2e: empty refetch");
+      await page
+        .locator("#platform-transition-comment")
+        .fill("e2e: empty refetch");
       // THE EMPTY REFETCH HAS TO HAVE LANDED BEFORE ANYTHING IS ASSERTED.
       // Without this wait the assertions run while the modal still holds the
       // old, non-empty list, and both of them pass whatever the component does
@@ -610,7 +618,7 @@ test.describe("EO record detail — a move that cannot be made", () => {
     expect(allRunnable, "no record offers a runnable step").toBeDefined();
 
     let failing = true;
-    await page.route("**/api/v1/eo-records/*/transitions", (route) =>
+    await page.route("**/api/v1/platform-records/*/transitions", (route) =>
       failing
         ? route.fulfill({
             status: 500,
@@ -621,12 +629,12 @@ test.describe("EO record detail — a move that cannot be made", () => {
     );
 
     await loginAs("admin");
-    await page.goto(`/eo/${allRunnable!.typeKey}/${allRunnable!.id}`);
+    await page.goto(`/platform/${allRunnable!.typeKey}/${allRunnable!.id}`);
 
     const move = page.getByRole("button", { name: /^Move/ }).first();
     // The control is NOT marked unavailable: "no step exists" is not known.
     await expect(move).not.toHaveAttribute("aria-disabled", "true");
-    await expect(page.locator("#eo-no-moves-reason")).toHaveCount(0);
+    await expect(page.locator("#platform-no-moves-reason")).toHaveCount(0);
     await move.click();
 
     const alert = page.locator('[role="alert"]');
@@ -667,13 +675,16 @@ test.describe("EO record detail — a move that cannot be made", () => {
     const { allRunnable } = await discover(request);
     expect(allRunnable).toBeDefined();
 
-    await page.route("**/api/v1/eo-records/*/transitions", async (route) => {
-      await new Promise((resolve) => setTimeout(resolve, 3000));
-      return route.continue();
-    });
+    await page.route(
+      "**/api/v1/platform-records/*/transitions",
+      async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 3000));
+        return route.continue();
+      },
+    );
 
     await loginAs("admin");
-    await page.goto(`/eo/${allRunnable!.typeKey}/${allRunnable!.id}`);
+    await page.goto(`/platform/${allRunnable!.typeKey}/${allRunnable!.id}`);
     await page.getByRole("button", { name: /^Move/ }).first().click();
 
     // While the answer is in flight the modal says the read is running...

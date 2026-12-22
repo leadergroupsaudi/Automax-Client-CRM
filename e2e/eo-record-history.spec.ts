@@ -1,6 +1,6 @@
 import { test, expect, USERS } from "./fixtures";
 import type { APIRequestContext, Page } from "@playwright/test";
-import type { EoRecordHistoryEntry } from "../src/types/eoRecord";
+import type { PlatformRecordHistoryEntry } from "../src/types/platformRecord";
 
 /**
  * Task F2 — the history tab, driven against the live register.
@@ -19,7 +19,7 @@ import type { EoRecordHistoryEntry } from "../src/types/eoRecord";
  *  bytes back). Creating records to manufacture these would drift a measured
  *  demo baseline.
  *
- *  UNIT-PINNED in `eo-history-contract.spec.ts`: the actor shapes the seed
+ *  UNIT-PINNED in `platform-history-contract.spec.ts`: the actor shapes the seed
  *  never produces — a system action, a purged user — and the step shapes it
  *  never produces.
  *
@@ -32,7 +32,7 @@ interface HistoryFixture {
   id: string;
   typeKey: string;
   reference: string;
-  rows: EoRecordHistoryEntry[];
+  rows: PlatformRecordHistoryEntry[];
   total: number;
 }
 
@@ -77,7 +77,7 @@ async function discoverFresh(request: APIRequestContext): Promise<Discovered> {
   const jwt = await token(request);
   const headers = { Authorization: `Bearer ${jwt}` };
 
-  const typesRes = await request.get(`${API}/admin/eo-record-types`, {
+  const typesRes = await request.get(`${API}/admin/platform-record-types`, {
     headers,
   });
   expect(typesRes.ok()).toBeTruthy();
@@ -85,7 +85,7 @@ async function discoverFresh(request: APIRequestContext): Promise<Discovered> {
     (await typesRes.json()).data ?? [];
   const keyById = new Map(types.map((ty) => [ty.id, ty.key]));
 
-  const recordsRes = await request.get(`${API}/eo-records?limit=100`, {
+  const recordsRes = await request.get(`${API}/platform-records?limit=100`, {
     headers,
   });
   expect(recordsRes.ok()).toBeTruthy();
@@ -99,14 +99,14 @@ async function discoverFresh(request: APIRequestContext): Promise<Discovered> {
     const typeKey = keyById.get(record.record_type_id);
     if (!typeKey) continue;
     const res = await request.get(
-      `${API}/eo-records/${record.id}/history?limit=20`,
+      `${API}/platform-records/${record.id}/history?limit=20`,
       { headers },
     );
     // A FAILED READ IS NOT AN EMPTY ONE — taking `.data ?? []` off a refusal
     // would quietly select a worse fixture, or none.
     expect(
       res.ok(),
-      `GET /eo-records/${record.id}/history answered ${res.status()}`,
+      `GET /platform-records/${record.id}/history answered ${res.status()}`,
     ).toBeTruthy();
     const body = await res.json();
     const total: number = body.total_items ?? 0;
@@ -124,12 +124,12 @@ async function discoverFresh(request: APIRequestContext): Promise<Discovered> {
     // that offers none.
     if (!movable && total > 0) {
       const trRes = await request.get(
-        `${API}/eo-records/${record.id}/transitions`,
+        `${API}/platform-records/${record.id}/transitions`,
         { headers },
       );
       expect(
         trRes.ok(),
-        `GET /eo-records/${record.id}/transitions answered ${trRes.status()}`,
+        `GET /platform-records/${record.id}/transitions answered ${trRes.status()}`,
       ).toBeTruthy();
       const offered: { blocked?: boolean }[] = (await trRes.json()).data ?? [];
       if (offered.some((tr) => tr.blocked !== true)) movable = fixture;
@@ -140,7 +140,7 @@ async function discoverFresh(request: APIRequestContext): Promise<Discovered> {
     // nothing on the child.
     if (!nested && total > 3) {
       const kidsRes = await request.get(
-        `${API}/eo-records/${record.id}/children?limit=20`,
+        `${API}/platform-records/${record.id}/children?limit=20`,
         { headers },
       );
       expect(kidsRes.ok()).toBeTruthy();
@@ -150,7 +150,7 @@ async function discoverFresh(request: APIRequestContext): Promise<Discovered> {
         const kidKey = keyById.get(kid.record_type_id);
         if (!kidKey) continue;
         const kidRes = await request.get(
-          `${API}/eo-records/${kid.id}/history?limit=20`,
+          `${API}/platform-records/${kid.id}/history?limit=20`,
           { headers },
         );
         expect(kidRes.ok()).toBeTruthy();
@@ -190,7 +190,7 @@ async function useArabic(page: Page) {
 const historyTab = (page: Page) =>
   page.getByRole("button", { name: /^(History|السجل الزمني)/ });
 
-const panel = (page: Page) => page.locator("#eo-history-panel");
+const panel = (page: Page) => page.locator("#platform-history-panel");
 
 test.describe("EO record detail — the history tab", () => {
   test("the trail is the server's: who, when, from → to, the comment", async ({
@@ -201,7 +201,7 @@ test.describe("EO record detail — the history tab", () => {
     const { richest: fixture } = await discover(request);
 
     await loginAs("admin");
-    await page.goto(`/eo/${fixture.typeKey}/${fixture.id}`);
+    await page.goto(`/platform/${fixture.typeKey}/${fixture.id}`);
 
     // The tab carries the server's own total, not the length of a page.
     const tab = historyTab(page);
@@ -254,7 +254,7 @@ test.describe("EO record detail — the history tab", () => {
     const created = fixture.rows[createIndex];
 
     await loginAs("admin");
-    await page.goto(`/eo/${fixture.typeKey}/${fixture.id}`);
+    await page.goto(`/platform/${fixture.typeKey}/${fixture.id}`);
     await historyTab(page).click();
 
     const li = panel(page).locator("ol > li").nth(createIndex);
@@ -287,7 +287,7 @@ test.describe("EO record detail — the history tab", () => {
     // the handler really serves for an empty trail: an empty ARRAY with
     // total_items 0 — never a 404.
     const { richest: fixture } = await discover(request);
-    await page.route("**/api/v1/eo-records/*/history*", (route) =>
+    await page.route("**/api/v1/platform-records/*/history*", (route) =>
       route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -303,7 +303,7 @@ test.describe("EO record detail — the history tab", () => {
     );
 
     await loginAs("admin");
-    await page.goto(`/eo/${fixture.typeKey}/${fixture.id}`);
+    await page.goto(`/platform/${fixture.typeKey}/${fixture.id}`);
     const tab = historyTab(page);
     // No badge: a count of nothing is not worth printing.
     await expect(tab.locator("span")).toHaveCount(0);
@@ -333,7 +333,7 @@ test.describe("EO record detail — the history tab", () => {
     const { richest: fixture } = await discover(request);
 
     let failing = true;
-    await page.route("**/api/v1/eo-records/*/history*", (route) =>
+    await page.route("**/api/v1/platform-records/*/history*", (route) =>
       failing
         ? route.fulfill({
             status: 500,
@@ -344,7 +344,7 @@ test.describe("EO record detail — the history tab", () => {
     );
 
     await loginAs("admin");
-    await page.goto(`/eo/${fixture.typeKey}/${fixture.id}`);
+    await page.goto(`/platform/${fixture.typeKey}/${fixture.id}`);
     // No badge off a failed read either: "0" would say "nothing has happened"
     // in the one case where the page does not know.
     await expect(historyTab(page).locator("span")).toHaveCount(0);
@@ -394,14 +394,14 @@ test.describe("EO record detail — the history tab", () => {
       "the longest trail is too short to page at 3 a page",
     ).toBeGreaterThan(3);
 
-    await page.route("**/api/v1/eo-records/*/history*", (route) => {
+    await page.route("**/api/v1/platform-records/*/history*", (route) => {
       const url = new URL(route.request().url());
       url.searchParams.set("limit", "3");
       return route.continue({ url: url.toString() });
     });
 
     await loginAs("admin");
-    await page.goto(`/eo/${fixture.typeKey}/${fixture.id}`);
+    await page.goto(`/platform/${fixture.typeKey}/${fixture.id}`);
     await historyTab(page).click();
 
     const rows = panel(page).locator("ol > li");
@@ -469,7 +469,7 @@ test.describe("EO record detail — the history tab", () => {
 
     await useArabic(page);
     await loginAs("admin");
-    await page.goto(`/eo/${fixture.typeKey}/${fixture.id}`);
+    await page.goto(`/platform/${fixture.typeKey}/${fixture.id}`);
 
     const tab = page.getByRole("button", { name: /السجل الزمني/ });
     await expect(tab).toBeVisible();
@@ -487,7 +487,7 @@ test.describe("EO record detail — the history tab", () => {
     await expect(first).toContainText(fixture.rows[0].performed_by_name);
 
     // The state names are English too — in the pilot seed every name_ar
-    // EQUALS the English name (the states are flagged eo_client_unconfirmed,
+    // EQUALS the English name (the states are flagged platform_client_unconfirmed,
     // awaiting the client's sign-off). That is seed data, not a wiring fault:
     // the Arabic wording above proves the locale is live.
     expect(created!.to_state_name_ar).toBe(created!.to_state_name);
@@ -521,7 +521,7 @@ test.describe("EO record detail — the history tab", () => {
       // for the whole test — which, before the first draft was mutated, would
       // have been indistinguishable from a tab that never refetched.
       if (
-        res.url().includes("/eo-records/") &&
+        res.url().includes("/platform-records/") &&
         res.url().includes("/history") &&
         res.request().method() === "GET"
       )
@@ -529,7 +529,7 @@ test.describe("EO record detail — the history tab", () => {
     });
 
     await loginAs("admin");
-    await page.goto(`/eo/${fixture.typeKey}/${fixture.id}`);
+    await page.goto(`/platform/${fixture.typeKey}/${fixture.id}`);
     await historyTab(page).click();
     await expect(panel(page).locator("ol > li").first()).toBeVisible();
 
@@ -539,7 +539,7 @@ test.describe("EO record detail — the history tab", () => {
       `${fixture.reference} offers no step to take — pick a record that does`,
     ).not.toBe("true");
 
-    await page.route("**/api/v1/eo-records/*/transition", (route) =>
+    await page.route("**/api/v1/platform-records/*/transition", (route) =>
       route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -550,7 +550,7 @@ test.describe("EO record detail — the history tab", () => {
     await move.click();
     await page.locator("div.grid > button").first().click();
     await page
-      .locator("#eo-transition-comment")
+      .locator("#platform-transition-comment")
       .fill("e2e: the write is intercepted; nothing is stored");
 
     const before = historyReads;
@@ -576,7 +576,7 @@ test.describe("EO record detail — the history tab", () => {
     request,
     loginAs,
   }) => {
-    // THE SERVER'S OWN BYTES. eoClampPaging clamps `page` to >= 1 and never to
+    // THE SERVER'S OWN BYTES. platformClampPaging clamps `page` to >= 1 and never to
     // `total_pages`, so a page past the end is a SUCCESSFUL read returning an
     // empty array with the real total: ?page=9 on this record answers 200
     // `{data: [], total_items: 5, total_pages: 1}`. Only the outgoing page
@@ -595,7 +595,7 @@ test.describe("EO record detail — the history tab", () => {
     // limit -> 3 so a seeded trail pages at all; page 2 -> 9 so the second
     // page really is past the end. Both are outgoing request parameters: every
     // byte rendered, including the empty page's total, is the server's.
-    await page.route("**/api/v1/eo-records/*/history*", (route) => {
+    await page.route("**/api/v1/platform-records/*/history*", (route) => {
       const url = new URL(route.request().url());
       url.searchParams.set("limit", "3");
       if (url.searchParams.get("page") === "2")
@@ -604,7 +604,7 @@ test.describe("EO record detail — the history tab", () => {
     });
 
     await loginAs("admin");
-    await page.goto(`/eo/${fixture.typeKey}/${fixture.id}`);
+    await page.goto(`/platform/${fixture.typeKey}/${fixture.id}`);
     await historyTab(page).click();
     await expect(panel(page).locator("ol > li")).toHaveCount(3);
 
@@ -660,14 +660,14 @@ test.describe("EO record detail — the history tab", () => {
     ).toBeDefined();
     const { parent, child } = nested!;
 
-    await page.route("**/api/v1/eo-records/*/history*", (route) => {
+    await page.route("**/api/v1/platform-records/*/history*", (route) => {
       const url = new URL(route.request().url());
       url.searchParams.set("limit", "3");
       return route.continue({ url: url.toString() });
     });
 
     await loginAs("admin");
-    await page.goto(`/eo/${parent.typeKey}/${parent.id}`);
+    await page.goto(`/platform/${parent.typeKey}/${parent.id}`);
     await historyTab(page).click();
     await expect(panel(page)).toContainText("Page 1 of");
     await page.getByRole("button", { name: /^Next$/ }).click();
@@ -706,7 +706,7 @@ test.describe("EO record detail — the history tab", () => {
     expect(nested).toBeDefined();
     const { parent, child } = nested!;
 
-    await page.route("**/api/v1/eo-records/*/history*", async (route) => {
+    await page.route("**/api/v1/platform-records/*/history*", async (route) => {
       if (route.request().url().includes(child.id)) {
         await new Promise((resolve) => setTimeout(resolve, 3000));
       }
@@ -714,7 +714,7 @@ test.describe("EO record detail — the history tab", () => {
     });
 
     await loginAs("admin");
-    await page.goto(`/eo/${parent.typeKey}/${parent.id}`);
+    await page.goto(`/platform/${parent.typeKey}/${parent.id}`);
     await historyTab(page).click();
     await expect(panel(page).locator("ol > li")).toHaveCount(
       Math.min(parent.total, 20),
@@ -763,20 +763,20 @@ test.describe("EO record detail — the history tab", () => {
     const fixture = movable as HistoryFixture;
 
     await loginAs("admin");
-    await page.goto(`/eo/${fixture.typeKey}/${fixture.id}`);
+    await page.goto(`/platform/${fixture.typeKey}/${fixture.id}`);
     await historyTab(page).click();
     const rows = panel(page).locator("ol > li");
     await expect(rows).toHaveCount(fixture.rows.length);
 
     // From here the trail cannot be re-read.
-    await page.route("**/api/v1/eo-records/*/history*", (route) =>
+    await page.route("**/api/v1/platform-records/*/history*", (route) =>
       route.fulfill({
         status: 500,
         contentType: "application/json",
         body: JSON.stringify({ success: false, error: "boom" }),
       }),
     );
-    await page.route("**/api/v1/eo-records/*/transition", (route) =>
+    await page.route("**/api/v1/platform-records/*/transition", (route) =>
       route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -787,7 +787,7 @@ test.describe("EO record detail — the history tab", () => {
     await page.getByRole("button", { name: /^Move/ }).first().click();
     await page.locator("div.grid > button").first().click();
     await page
-      .locator("#eo-transition-comment")
+      .locator("#platform-transition-comment")
       .fill("e2e: the write is intercepted; nothing is stored");
     await Promise.all([
       page.waitForResponse(
@@ -824,7 +824,7 @@ test.describe("EO record detail — the history tab", () => {
     // spinner, no pager. A blank panel in a statutory register reads as an
     // empty trail. That is the same lie as the other two, told in silence.
     const { richest: fixture } = await discover(request);
-    await page.route("**/api/v1/eo-records/*/history*", (route) =>
+    await page.route("**/api/v1/platform-records/*/history*", (route) =>
       route.fulfill({
         status: 200,
         contentType: "application/json",
@@ -833,7 +833,7 @@ test.describe("EO record detail — the history tab", () => {
     );
 
     await loginAs("admin");
-    await page.goto(`/eo/${fixture.typeKey}/${fixture.id}`);
+    await page.goto(`/platform/${fixture.typeKey}/${fixture.id}`);
     // No badge off an envelope with no total.
     await expect(historyTab(page).locator("span")).toHaveCount(0);
     await historyTab(page).click();
