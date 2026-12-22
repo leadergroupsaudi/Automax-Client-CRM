@@ -12,6 +12,11 @@ import {
   X,
   LayoutDashboard,
   Languages,
+  UserPlus,
+  Building2,
+  Users,
+  Handshake,
+  CheckSquare,
 } from "lucide-react";
 import { useAuthStore } from "../../stores/authStore";
 import { authApi } from "../../api/auth";
@@ -84,8 +89,37 @@ export const Navbar: React.FC = () => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  // The CRM's objects, in the order a salesperson meets them: a lead becomes
+  // an account and a contact, which carry a deal, which is worked through
+  // tasks. Each points at /platform/:typeKey, the engine's register for one
+  // seeded record type — see internal/database/seed_crm.go for the keys.
   const navLinks = [
     { href: "/dashboard", label: t("nav.dashboard"), icon: LayoutDashboard },
+    {
+      href: "/platform/crm_lead",
+      label: t("crm.leads.title", "Leads"),
+      icon: UserPlus,
+    },
+    {
+      href: "/platform/crm_account",
+      label: t("crm.accounts.title", "Accounts"),
+      icon: Building2,
+    },
+    {
+      href: "/platform/crm_contact",
+      label: t("crm.contacts.title", "Contacts"),
+      icon: Users,
+    },
+    {
+      href: "/platform/crm_deal",
+      label: t("crm.deals.title", "Deals"),
+      icon: Handshake,
+    },
+    {
+      href: "/platform/crm_task",
+      label: t("crm.tasks.title", "Tasks"),
+      icon: CheckSquare,
+    },
   ];
 
   const isActive = (path: string) =>

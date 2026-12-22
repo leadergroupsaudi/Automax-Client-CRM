@@ -52,6 +52,7 @@ import { SoftphoneButton } from "../sip/SoftphoneButton";
 import { PERMISSIONS } from "@/constants/permissions";
 import { LicenseGraceBanner } from "../common/LicenseGraceBanner";
 import { useLicense } from "../../hooks/useLicense";
+import { isHiddenModulePath } from "@/constants/hiddenModules";
 
 interface SidebarItem {
   icon: React.ElementType;
@@ -176,16 +177,17 @@ const sidebarSectionsConfig: SidebarSection[] = [
         path: "/admin/license",
         permission: PERMISSIONS.LICENSE_VIEW,
       },
-      // The Executive Office record-type designer. Gated on the WRITE
-      // permission (the catalogue reads are platform:view, which nearly everyone in
-      // EO holds) and on the platform_platform licence feature, the same pair the
-      // backend puts on /admin/platform-record-types.
+      // The record-type designer: where Lead, Account, Contact, Deal and Task
+      // get their fields, stages and approval rules. Gated on the WRITE
+      // permission (the catalogue reads are platform:view, which nearly every
+      // salesperson holds) and on the platform_engine licence feature, the same
+      // pair the backend puts on /admin/platform-record-types.
       {
         icon: FileStack,
         labelKey: "platform.types.navLabel",
         path: "/admin/platform-record-types",
         permission: PERMISSIONS.EO_TYPES_MANAGE,
-        licenseFeature: "platform_platform",
+        licenseFeature: "platform_engine",
       },
     ],
   },
@@ -283,6 +285,10 @@ export const AdminLayout: React.FC = () => {
   // License hasn't loaded yet → show everything (avoids flicker on first paint).
   // Super admin → show everything regardless of license (useful for debug/support).
   const itemAllowed = (item: SidebarItem) => {
+    // Modules this product does not ship at all. Checked before permissions so
+    // a super admin does not see them either — hiddenModules.ts is the single
+    // list, and ProtectedRoute turns the same paths away by URL.
+    if (isHiddenModulePath(item.path)) return false;
     if (!hasPermission(item.permission)) return false;
     if (!item.licenseFeature) return true;
     if (isSuperAdmin) return true;

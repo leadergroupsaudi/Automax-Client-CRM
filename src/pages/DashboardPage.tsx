@@ -13,20 +13,18 @@ import { ApplicationLinkSubModal } from "../components/ui/ApplicationLinkSubModa
 import type { ApplicationLink } from "../types";
 import {
   Settings,
-  AlertTriangle,
+  UserPlus,
   GitBranch,
   FileBarChart,
   ArrowRight,
   Sparkles,
-  FileText,
-  MessageSquareWarning,
-  HelpCircle,
+  Building2,
+  Users,
+  Handshake,
   PhoneCallIcon,
   ExternalLink,
   Layers,
-  Target,
-  Radio,
-  Briefcase,
+  CheckSquare,
 } from "lucide-react";
 import { getApplicationLinkIcon as getIconComponent } from "../constants/applicationLinkIcons";
 
@@ -90,31 +88,6 @@ export const DashboardPage: React.FC = () => {
   const handleImageError = (id: string) =>
     setBrokenImages((prev) => new Set(prev).add(id));
 
-  // Smart entry-point hrefs based on permissions
-  const incidentsHref =
-    isSuperAdmin || hasPermission(PERMISSIONS.INCIDENTS_VIEW)
-      ? "/incidents"
-      : hasPermission(PERMISSIONS.INCIDENTS_TRANSITION)
-        ? "/incidents/my-assigned"
-        : "/incidents/my-created";
-
-  const requestsHref =
-    isSuperAdmin || hasPermission(PERMISSIONS.REQUESTS_VIEW)
-      ? "/requests"
-      : hasPermission(PERMISSIONS.REQUESTS_TRANSITION)
-        ? "/requests/my-assigned"
-        : "/requests/my-created";
-
-  const complaintsHref =
-    isSuperAdmin || hasPermission(PERMISSIONS.COMPLAINTS_VIEW)
-      ? "/complaints"
-      : "/complaints/my-created";
-
-  const queriesHref =
-    isSuperAdmin || hasPermission(PERMISSIONS.QUERIES_VIEW)
-      ? "/queries"
-      : "/queries/my-created";
-
   const canAccessAppLinks =
     isSuperAdmin || hasPermission(PERMISSIONS.APPLICATION_LINKS_DASHBOARD);
 
@@ -129,93 +102,90 @@ export const DashboardPage: React.FC = () => {
     ? appLinksResponse?.data || []
     : [];
 
-  const navigationCards: NavigationCard[] = [
+  // THE CRM ENTRY POINTS ARE RECORD-TYPE ROUTES. Leads, Accounts, Contacts,
+  // Deals and Tasks are not pages anyone wrote: they are the five record types
+  // the CRM seed configures on the platform engine, and /platform/:typeKey is
+  // the engine's own register for one of them. That is why adding a sixth
+  // object later is a configuration change and a line in this array, not a
+  // feature.
+  //
+  // They share the engine's licence feature and its view permission, because
+  // that is what actually gates them on the server.
+  const crmObjectCards: NavigationCard[] = [
     {
-      title: t("dashboard.adminPanel"),
-      subtitle: t("dashboard.userAccessControl"),
-      description: t("dashboard.usersRolesPermissions"),
-      href: "/admin",
-      icon: Settings,
-      gradient: "from-[#7C3AED] to-[#A855F7]",
-      shadowColor: "shadow-violet-500/20",
-      permissions: [PERMISSIONS.DASHBOARD_ADMIN],
-    },
-    {
-      title: t("dashboard.incidentManagement"),
-      subtitle: t("dashboard.trackResolve"),
-      description: t("dashboard.createTrackManage"),
-      href: incidentsHref,
-      icon: AlertTriangle,
+      title: t("crm.leads.title", "Leads"),
+      subtitle: t("crm.leads.subtitle", "Top of the funnel"),
+      description: t(
+        "crm.leads.description",
+        "Capture, qualify and convert new business",
+      ),
+      href: "/platform/crm_lead",
+      icon: UserPlus,
       gradient: "from-[#5997F8] to-[#2968CC]",
       shadowColor: "shadow-blue-500/20",
-      permissions: [PERMISSIONS.DASHBOARD_INCIDENTS],
-      licenseFeature: "incidents",
+      permissions: [PERMISSIONS.EO_VIEW],
+      licenseFeature: "platform_engine",
     },
     {
-      title: t("dashboard.requestManagement", "Request Management"),
-      subtitle: t("dashboard.serviceRequests", "Service Requests"),
+      title: t("crm.accounts.title", "Accounts"),
+      subtitle: t("crm.accounts.subtitle", "Customer companies"),
       description: t(
-        "dashboard.manageServiceRequests",
-        "Handle and track service requests",
+        "crm.accounts.description",
+        "Companies you sell to, and who sits under whom",
       ),
-      href: requestsHref,
-      icon: FileText,
+      href: "/platform/crm_account",
+      icon: Building2,
+      gradient: "from-[#5C39EF] to-[#3B22A2]",
+      shadowColor: "shadow-indigo-500/20",
+      permissions: [PERMISSIONS.EO_VIEW],
+      licenseFeature: "platform_engine",
+    },
+    {
+      title: t("crm.contacts.title", "Contacts"),
+      subtitle: t("crm.contacts.subtitle", "People"),
+      description: t(
+        "crm.contacts.description",
+        "The people at those companies and how to reach them",
+      ),
+      href: "/platform/crm_contact",
+      icon: Users,
+      gradient: "from-[#DC68B2] to-[#B13283]",
+      shadowColor: "shadow-pink-500/20",
+      permissions: [PERMISSIONS.EO_VIEW],
+      licenseFeature: "platform_engine",
+    },
+    {
+      title: t("crm.deals.title", "Deals"),
+      subtitle: t("crm.deals.subtitle", "Pipeline"),
+      description: t(
+        "crm.deals.description",
+        "Open business by stage, value and close date",
+      ),
+      href: "/platform/crm_deal",
+      icon: Handshake,
       gradient: "from-[#73C54F] to-[#469822]",
       shadowColor: "shadow-emerald-500/20",
-      permissions: [PERMISSIONS.DASHBOARD_REQUESTS],
-      // Requests are a record-type variant of incidents and share the feature code.
-      licenseFeature: "incidents",
+      permissions: [PERMISSIONS.EO_VIEW],
+      licenseFeature: "platform_engine",
     },
     {
-      title: t("dashboard.complaintManagement", "Complaint Management"),
-      subtitle: t("dashboard.citizenComplaints", "Citizen Complaints"),
+      title: t("crm.tasks.title", "Tasks"),
+      subtitle: t("crm.tasks.subtitle", "Follow-ups"),
       description: t(
-        "dashboard.manageComplaints",
-        "Handle and resolve complaints",
+        "crm.tasks.description",
+        "Calls, meetings and follow-ups due on your records",
       ),
-      href: complaintsHref,
-      icon: MessageSquareWarning,
+      href: "/platform/crm_task",
+      icon: CheckSquare,
       gradient: "from-[#EF9D39] to-[#C17B26]",
       shadowColor: "shadow-amber-600/20",
-      permissions: [PERMISSIONS.DASHBOARD_COMPLAINTS],
-      licenseFeature: "complaints",
+      permissions: [PERMISSIONS.EO_VIEW],
+      licenseFeature: "platform_engine",
     },
-    {
-      title: t("dashboard.queryManagement", "Query Management"),
-      subtitle: t("dashboard.citizenQueries", "Citizen Queries"),
-      description: t(
-        "dashboard.manageQueries",
-        "Handle and respond to queries",
-      ),
-      href: queriesHref,
-      icon: HelpCircle,
-      gradient: "from-[#DC68B2] to-[#B13283]",
-      shadowColor: "shadow-violet-500/20",
-      permissions: [PERMISSIONS.DASHBOARD_QUERIES],
-      licenseFeature: "queries",
-    },
-    {
-      title: t("dashboard.workflowManagement"),
-      subtitle: t("dashboard.designConfigure"),
-      description: t("dashboard.buildWorkflows"),
-      href: "/workflows",
-      icon: GitBranch,
-      gradient: "from-[#5C39EF] to-[#3B22A2]",
-      shadowColor: "shadow-rose-500/20",
-      permissions: [PERMISSIONS.DASHBOARD_WORKFLOWS],
-      licenseFeature: "workflows",
-    },
-    {
-      title: t("dashboard.reportsAnalytics"),
-      subtitle: t("dashboard.insightsLogs"),
-      description: t("dashboard.viewReportsLogs"),
-      href: "/reports",
-      icon: FileBarChart,
-      gradient: "from-[#5ABEAA] to-[#25A78E]",
-      shadowColor: "shadow-orange-600/20",
-      permissions: [PERMISSIONS.REPORTS_VIEW],
-      licenseFeature: "reports",
-    },
+  ];
+
+  const navigationCards: NavigationCard[] = [
+    ...crmObjectCards,
     {
       title: t("dashboard.callCentreManagement"),
       subtitle: t("dashboard.callCentre"),
@@ -228,44 +198,42 @@ export const DashboardPage: React.FC = () => {
       licenseFeature: "call_centre",
     },
     {
-      title: t("dashboard.dispatcher", "Dispatch and Registry"),
-      subtitle: t("dashboard.dispatchOperations", "Dispatch Operations"),
-      description: t(
-        "dashboard.manageDispatch",
-        "Assign and track dispatched work",
-      ),
-      href: "/dispatcher",
-      icon: Radio,
-      gradient: "from-[#38BDF8] to-[#0369A1]",
-      shadowColor: "shadow-sky-500/20",
-      permissions: [PERMISSIONS.DASHBOARD_DISPATCHER],
+      title: t("dashboard.reportsAnalytics"),
+      subtitle: t("dashboard.insightsLogs"),
+      description: t("dashboard.viewReportsLogs"),
+      href: "/reports",
+      icon: FileBarChart,
+      gradient: "from-[#5ABEAA] to-[#25A78E]",
+      shadowColor: "shadow-teal-500/20",
+      permissions: [PERMISSIONS.REPORTS_VIEW],
+      licenseFeature: "reports",
     },
     {
-      title: t("dashboard.goalManagement"),
-      subtitle: t("dashboard.trackAchieve"),
-      description: t("setGoalsTrackMetrics"),
-      href: "/goals",
-      icon: Target,
+      title: t("dashboard.workflowManagement"),
+      subtitle: t("crm.workflows.subtitle", "Stages and approvals"),
+      description: t(
+        "crm.workflows.description",
+        "Pipelines, stage gates and approval rules",
+      ),
+      href: "/workflows",
+      icon: GitBranch,
       gradient: "from-[#0EA5E9] to-[#0369A1]",
       shadowColor: "shadow-sky-500/20",
-      permissions: [PERMISSIONS.DASHBOARD_GOALS],
-      licenseFeature: "goals",
+      permissions: [PERMISSIONS.DASHBOARD_WORKFLOWS],
+      licenseFeature: "workflows",
     },
     {
-      title: t("platform.dashboard.title", "Executive Office"),
-      subtitle: t("platform.dashboard.subtitle", "Correspondence & directives"),
+      title: t("dashboard.adminPanel"),
+      subtitle: t("crm.admin.subtitle", "Objects, fields and users"),
       description: t(
-        "platform.dashboard.description",
-        "Track directives, memos and executive records",
+        "crm.admin.description",
+        "Shape records and fields, and manage who may do what",
       ),
-      href: "/platform",
-      icon: Briefcase,
-      gradient: "from-[#6366F1] to-[#4338CA]",
-      shadowColor: "shadow-indigo-500/20",
-      // The backend issues no `dashboard:platform` permission (checked against
-      // internal/database/postgres.go), so the card is gated on platform:view.
-      permissions: [PERMISSIONS.EO_VIEW],
-      licenseFeature: "platform_platform",
+      href: "/admin",
+      icon: Settings,
+      gradient: "from-[#7C3AED] to-[#A855F7]",
+      shadowColor: "shadow-violet-500/20",
+      permissions: [PERMISSIONS.DASHBOARD_ADMIN],
     },
   ];
 

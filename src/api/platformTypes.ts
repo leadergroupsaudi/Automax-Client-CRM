@@ -23,7 +23,7 @@ import type {
  * every EO screen is generated from the catalogue and gating the reads on a
  * management permission made the record forms unrenderable for the pilot
  * operator role. The three WRITES are `platform:types:manage`. The whole group also
- * sits behind the `platform_platform` licence feature (cmd/server/main.go).
+ * sits behind the `platform_engine` licence feature (cmd/server/main.go).
  *
  * No try/catch, per the api-layer convention: rejections propagate to the
  * react-query `onError` / the caller's `mutateAsync` catch. A validation

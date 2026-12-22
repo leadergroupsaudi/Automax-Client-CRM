@@ -371,7 +371,7 @@ const GoalsPage = lazy(() =>
   import("./pages/admin/GoalsPage").then((m) => ({ default: m.GoalsPage })),
 );
 
-// Executive Office (EO) record platform
+// CRM record platform
 const PlatformTypesPage = lazy(() =>
   import("./pages/admin/PlatformTypesPage").then((m) => ({
     default: m.PlatformTypesPage,
@@ -1769,7 +1769,7 @@ function App() {
                   {/* Executive Office routes - dedicated layout.
                       Nested ProtectedRoute -> AdminProtectedRoute -> PlatformLayout:
                       ProtectedRoute is what bootstraps the licence store, and
-                      PlatformLayout carries the platform_platform licence guard, since no
+                      PlatformLayout carries the platform_engine licence guard, since no
                       licence-aware route component exists. Static segments are
                       ordered before :typeKey so /platform/my-assigned is not matched
                       as a record type. */}
