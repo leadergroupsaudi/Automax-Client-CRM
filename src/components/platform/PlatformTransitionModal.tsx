@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import type { UseQueryResult } from "@tanstack/react-query";
@@ -198,14 +198,30 @@ export const PlatformTransitionModal: React.FC<
   );
 
   /**
+   * The step this opening has already been pre-selected on. Pre-selection is
+   * an opening gesture, not a standing rule: once it has happened, the
+   * modal belongs to the user. Without this the effect would fire again
+   * every time the selection went back to nothing — which is exactly what
+   * the server's 409 does — re-selecting the refused step and wiping the
+   * values and files typed in the meantime.
+   */
+  const preSelected = useRef<string | null>(null);
+
+  /**
    * Open on the step the caller asked for, once the steps are known. It runs
    * on `runnable` rather than on open alone because the list usually arrives
    * after the modal does, and it never overrides a choice already made — the
    * user may have picked another step while this one was still on the wire.
    */
   useEffect(() => {
-    if (!isOpen || !initialTransitionId || selectedTransitionId) return;
+    if (!isOpen) {
+      preSelected.current = null;
+      return;
+    }
+    if (!initialTransitionId || selectedTransitionId) return;
+    if (preSelected.current === initialTransitionId) return;
     if (!runnable.some((tr) => tr.id === initialTransitionId)) return;
+    preSelected.current = initialTransitionId;
     setSelectedTransitionId(initialTransitionId);
     setValues({});
     setFiles([]);

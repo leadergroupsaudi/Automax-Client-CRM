@@ -33,6 +33,12 @@ import ThemeToggle from "../common/ThemeToggle";
 import { NotificationBell } from "../common/NotificationBell";
 
 /**
+ * The record type the pipeline board reads. The board is written for any type
+ * with a state workflow; the sidebar links the one the CRM sells from.
+ */
+const PIPELINE_TYPE_KEY = "crm_opportunity";
+
+/**
  * Shell for the record platform module, modelled on GoalLayout.
  *
  * It also carries the module's LICENCE guard. There is no license-aware route
@@ -83,6 +89,18 @@ export const PlatformLayout: React.FC = () => {
         .filter((rt) => canEoRecordType(rt.key, "view"))
         .sort((a, b) => a.name.localeCompare(b.name)),
     [typesQuery.data, canEoRecordType],
+  );
+
+  /**
+   * The board reads one named type, so its entry answers to that type the
+   * way every register entry answers to its own: shown when the deployment
+   * carries the type and the caller may view it. A deployment without
+   * opportunities, or a caller without them, is not offered a door to an
+   * empty room.
+   */
+  const canSeePipeline = useMemo(
+    () => navTypes.some((rt) => rt.key === PIPELINE_TYPE_KEY),
+    [navTypes],
   );
 
   /**
@@ -205,12 +223,13 @@ export const PlatformLayout: React.FC = () => {
               way "My assigned" answers it over one person. Without an entry
               here the only way back to it from inside the platform was the
               dashboard or a typed URL. */}
-          {navItem(
-            "/platform/crm_opportunity/pipeline",
-            t("crm.pipeline.title", "Pipeline"),
-            KanbanSquare,
-            true,
-          )}
+          {canSeePipeline &&
+            navItem(
+              `/platform/${PIPELINE_TYPE_KEY}/pipeline`,
+              t("crm.pipeline.title", "Pipeline"),
+              KanbanSquare,
+              true,
+            )}
         </div>
 
         {(navTypes.length > 0 || noRegisters) && (

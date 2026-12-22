@@ -136,6 +136,9 @@ export default function PlatformPipelinePage() {
   // A drag ends in a click on some browsers, and the card is a link. Without
   // this the record page opens the moment a card is dropped.
   const draggedRecently = useRef(false);
+  // The timer that dims the card once the drag image has been taken. Held so
+  // a drag abandoned in that same tick cannot dim a card nobody is holding.
+  const dimTimer = useRef<number | null>(null);
 
   // ONE transitions query, for whichever card is in hand or in the modal —
   // not one per card, which would be a hook inside a loop and a request per
@@ -393,7 +396,16 @@ export default function PlatformPipelinePage() {
           <Loader2 className="w-6 h-6 animate-spin text-[hsl(var(--muted-foreground))]" />
         </div>
       ) : (
-        <div ref={boardRef} className="flex gap-4 overflow-x-auto pb-4">
+        <div
+          ref={boardRef}
+          // The board scrolls, so the board watches the pointer — not each
+          // column. A column's dragover bubbles here, and the strips between
+          // columns and the space past the last one are the board's alone.
+          onDragOver={(e) => {
+            if (dragged) autoScroll(e.clientX);
+          }}
+          className="flex gap-4 overflow-x-auto pb-4"
+        >
           {columns.map((column) => {
             const isSource = dragged?.stateId === column.id;
             // Marked as a target only once the steps are known. While they
@@ -404,14 +416,25 @@ export default function PlatformPipelinePage() {
               !isSource &&
               transitionsQuery.isSuccess &&
               reachable.has(column.id);
+            // The mirror of isTarget: the steps ARE known, and none of them
+            // ends here. The stage says so while the card is still in hand,
+            // rather than letting the drop be answered with a complaint.
+            const isRefused =
+              !!dragged &&
+              !isSource &&
+              transitionsQuery.isSuccess &&
+              !reachable.has(column.id);
             return (
               <section
                 key={column.id}
                 onDragOver={(e) => {
                   if (!dragged) return;
+                  // preventDefault even where the drop is refused: browsers
+                  // that honour dropEffect "none" never fire drop, and the
+                  // rest reach handleDrop, which says why in a word.
                   e.preventDefault();
-                  e.dataTransfer.dropEffect = isSource ? "none" : "move";
-                  autoScroll(e.clientX);
+                  e.dataTransfer.dropEffect =
+                    isSource || isRefused ? "none" : "move";
                   setOver(column.id);
                 }}
                 onDragLeave={() =>
@@ -423,9 +446,12 @@ export default function PlatformPipelinePage() {
                 }}
                 className={cn(
                   "flex w-72 shrink-0 flex-col rounded-xl border bg-[hsl(var(--muted)/0.35)] transition-colors",
-                  over === column.id && !isSource
+                  over === column.id && !isSource && !isRefused
                     ? "border-[hsl(var(--primary))] bg-[hsl(var(--primary)/0.06)]"
                     : "border-[hsl(var(--border))]",
+                  over === column.id &&
+                    isRefused &&
+                    "bg-[hsl(var(--muted)/0.7)]",
                   isTarget &&
                     over !== column.id &&
                     "border-dashed border-[hsl(var(--primary)/0.5)]",
@@ -456,6 +482,14 @@ export default function PlatformPipelinePage() {
                 {/* A minimum height, so an empty stage is somewhere a card
                     can actually be dropped rather than a two-line sliver. */}
                 <ul className="flex min-h-24 flex-col gap-2 p-2">
+                  {over === column.id && isRefused && (
+                    <li className="rounded-lg border border-dashed border-[hsl(var(--border))] p-3 text-center text-xs text-[hsl(var(--muted-foreground))]">
+                      {t("platform.pipeline.noStep", {
+                        defaultValue: "No step leads from here to {{stage}}.",
+                        stage: column.name,
+                      })}
+                    </li>
+                  )}
                   {column.records.slice(0, CARDS_PER_COLUMN).map((record) => (
                     <li
                       key={record.id}
@@ -466,12 +500,24 @@ export default function PlatformPipelinePage() {
                         e.dataTransfer.setData(CARD_DRAG_TYPE, record.id);
                         e.dataTransfer.setData("text/plain", record.reference);
                         e.dataTransfer.effectAllowed = "move";
-                        setDragged({
+                        const held = {
                           id: record.id,
                           stateId: record.state_id ?? "",
-                        });
+                        };
+                        // The browser photographs the card for the drag image
+                        // as this handler returns. Fading it now would fade
+                        // the thing under the pointer too, so the card dims
+                        // on the next tick, once the picture has been taken.
+                        dimTimer.current = window.setTimeout(
+                          () => setDragged(held),
+                          0,
+                        );
                       }}
                       onDragEnd={() => {
+                        if (dimTimer.current !== null) {
+                          window.clearTimeout(dimTimer.current);
+                          dimTimer.current = null;
+                        }
                         setDragged(null);
                         setOver(null);
                         window.setTimeout(() => {
