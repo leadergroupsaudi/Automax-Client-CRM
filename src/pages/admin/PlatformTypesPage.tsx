@@ -613,7 +613,7 @@ export const PlatformTypesPage: React.FC = () => {
                 <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                   {t(
                     "platform.types.fields.referencePatternHint",
-                    "YYYY is the year and a run of N is the sequence, as in MEM-YYYY-NNNN.",
+                    "A run of N is the sequence, as in ACC-NNNNN. Add YYYY before it, as in MEM-YYYY-NNNN, to restart the count each year.",
                   )}
                 </p>
                 {errors.reference_pattern && (

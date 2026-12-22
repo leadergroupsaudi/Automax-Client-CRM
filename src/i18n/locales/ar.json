@@ -6906,7 +6906,7 @@
     "dashboard": {
       "title": "جميع السجلات",
       "subtitle": "عبر كل الكائنات",
-      "description": "كل عميل محتمل وحساب وجهة اتصال وصفقة ومهمة في قائمة واحدة"
+      "description": "كل عميل محتمل وحساب وجهة اتصال وفرصة ومهمة في قائمة واحدة"
     },
     "noTypeAccess": "نوع السجل هذا غير متاح لك",
     "noTypeAccessHint": "لديك صلاحية الوصول إلى نظام إدارة علاقات العملاء، لكن ليس إلى نوع السجل هذا. اطلب من المسؤول منحها لك.",
@@ -6962,7 +6962,7 @@
         "referenceMode": "وضع المرجع",
         "referencePrefix": "بادئة المرجع",
         "referencePattern": "نمط المرجع",
-        "referencePatternHint": "YYYY هي السنة وتسلسل الحروف N هو الرقم المتسلسل، مثل MEM-YYYY-NNNN."
+        "referencePatternHint": "تسلسل الحروف N هو الرقم المتسلسل، مثل ACC-NNNNN. أضف YYYY قبله، مثل MEM-YYYY-NNNN، ليبدأ الترقيم من جديد كل سنة."
       },
       "referenceMode": {
         "own": "تسلسله الخاص",

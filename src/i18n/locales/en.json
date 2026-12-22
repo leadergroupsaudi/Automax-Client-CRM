@@ -6857,13 +6857,13 @@
     "dashboard": {
       "title": "All records",
       "subtitle": "Across every object",
-      "description": "Every lead, account, contact, deal and task in one list"
+      "description": "Every lead, account, contact, opportunity and task in one list"
     },
     "noTypeAccess": "This record type is not available to you",
     "noTypeAccessHint": "You hold CRM access, but not to this record type. Ask an administrator to grant it.",
     "types": {
-      "navLabel": "EO record types",
-      "title": "EO record types",
+      "navLabel": "CRM record types",
+      "title": "CRM record types",
       "subtitle": "Define the record types the CRM keeps, and the fields each one carries.",
       "new": "New record type",
       "newHint": "The type appears in the CRM at once — no restart. Its fields are added next, in the designer.",
@@ -6905,7 +6905,7 @@
         "referenceMode": "Reference mode",
         "referencePrefix": "Reference prefix",
         "referencePattern": "Reference pattern",
-        "referencePatternHint": "YYYY is the year and a run of N is the sequence, as in MEM-YYYY-NNNN."
+        "referencePatternHint": "A run of N is the sequence, as in ACC-NNNNN. Add YYYY before it, as in MEM-YYYY-NNNN, to restart the count each year."
       },
       "referenceMode": {
         "own": "Its own sequence",

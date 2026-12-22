@@ -14,17 +14,13 @@ import {
   Sparkles,
   ArrowRight,
   Zap,
-  AlertTriangle,
+  UserPlus,
+  Handshake,
   GitBranch,
 } from "lucide-react";
 import { useAuthStore } from "../../stores/authStore";
-import {
-  userApi,
-  roleApi,
-  departmentApi,
-  incidentApi,
-  workflowApi,
-} from "../../api/admin";
+import { userApi, roleApi, departmentApi, workflowApi } from "../../api/admin";
+import { useEoRecordTypes, useEoRecords } from "../../hooks/useEoRecords";
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 
@@ -130,11 +126,22 @@ export const AdminDashboard: React.FC = () => {
     queryFn: () => departmentApi.list(),
   });
 
-  const { data: incidentStatsData, isLoading: incidentStatsLoading } = useQuery(
-    {
-      queryKey: ["incidents", "stats", "incident"],
-      queryFn: () => incidentApi.getStats("incident"),
-    },
+  // How many records each of the CRM's two headline objects holds. The list
+  // route carries the total, so a one-row page is the cheapest count there is;
+  // there is no dedicated stats endpoint for a configured record type.
+  const typesQuery = useEoRecordTypes();
+  const typeIdFor = (key: string) =>
+    typesQuery.data?.data?.find((t) => t.key === key)?.id;
+  const leadTypeId = typeIdFor("crm_lead");
+  const opportunityTypeId = typeIdFor("crm_opportunity");
+
+  const leadsQuery = useEoRecords(
+    { record_type_id: leadTypeId ? [leadTypeId] : [], limit: 1 },
+    { enabled: !!leadTypeId },
+  );
+  const opportunitiesQuery = useEoRecords(
+    { record_type_id: opportunityTypeId ? [opportunityTypeId] : [], limit: 1 },
+    { enabled: !!opportunityTypeId },
   );
 
   const { data: workflowsData, isLoading: workflowsLoading } = useQuery({
@@ -145,31 +152,30 @@ export const AdminDashboard: React.FC = () => {
   // Dashboard-level permission checks
   const canViewAdminDashboard =
     isSuperAdmin || hasPermission(PERMISSIONS.DASHBOARD_ADMIN);
-  const canViewIncidentsDashboard =
-    isSuperAdmin || hasPermission(PERMISSIONS.DASHBOARD_INCIDENTS);
+  const canViewRecords = isSuperAdmin || hasPermission(PERMISSIONS.EO_VIEW);
   const canViewWorkflowsDashboard =
     isSuperAdmin || hasPermission(PERMISSIONS.DASHBOARD_WORKFLOWS);
 
   const stats: StatCardProps[] = [
     {
-      title: t("dashboard.openIncidents"),
-      icon: AlertTriangle,
-      gradient: "bg-gradient-to-br from-red-500 to-orange-600",
-      count:
-        (incidentStatsData?.data?.open ?? 0) +
-        (incidentStatsData?.data?.in_progress ?? 0),
-      isLoading: incidentStatsLoading,
-      href: "/incidents",
-      hasPermission: canViewIncidentsDashboard,
+      title: t("crm.leads.title", "Leads"),
+      icon: UserPlus,
+      // The same two colours the main dashboard spends: the objects are navy,
+      // and the orange goes on the one where the money is.
+      gradient: "bg-gradient-to-br from-[#16294A] to-[#0B1E3C]",
+      count: leadsQuery.data?.total_items ?? 0,
+      isLoading: typesQuery.isLoading || leadsQuery.isLoading,
+      href: "/platform/crm_lead",
+      hasPermission: canViewRecords,
     },
     {
-      title: t("dashboard.totalIncidents"),
-      icon: AlertTriangle,
-      gradient: "bg-gradient-to-br from-amber-500 to-yellow-600",
-      count: incidentStatsData?.data?.total ?? 0,
-      isLoading: incidentStatsLoading,
-      href: "/incidents",
-      hasPermission: canViewIncidentsDashboard,
+      title: t("crm.opportunities.title", "Opportunities"),
+      icon: Handshake,
+      gradient: "bg-gradient-to-br from-[#ED411D] to-[#C42E10]",
+      count: opportunitiesQuery.data?.total_items ?? 0,
+      isLoading: typesQuery.isLoading || opportunitiesQuery.isLoading,
+      href: "/platform/crm_opportunity",
+      hasPermission: canViewRecords,
     },
     {
       title: t("nav.workflows"),
@@ -211,13 +217,16 @@ export const AdminDashboard: React.FC = () => {
 
   const quickActions = [
     {
-      title: t("incidents.title"),
-      description: t("dashboard.createTrackManage"),
-      icon: AlertTriangle,
-      href: "/incidents",
-      color: "text-red-600 dark:text-red-400",
-      bg: "bg-red-50 hover:bg-red-100 dark:border-red-500/40 ",
-      hasPermission: canViewIncidentsDashboard,
+      title: t("crm.leads.title", "Leads"),
+      description: t(
+        "crm.leads.description",
+        "Capture, qualify and convert new business",
+      ),
+      icon: UserPlus,
+      href: "/platform/crm_lead",
+      color: "text-[hsl(var(--primary))]",
+      bg: "bg-[hsl(var(--primary))]/5 hover:bg-[hsl(var(--primary))]/10 dark:border-[hsl(var(--primary))]/40 ",
+      hasPermission: canViewRecords,
     },
     {
       title: t("nav.workflows"),
