@@ -36,6 +36,11 @@ interface NavigationCard {
   icon: React.ElementType;
   gradient: string;
   shadowColor: string;
+  // "solid" (default) paints the card in its gradient with white type —
+  // the five CRM objects, which are the work. "quiet" is a plain card
+  // surface with a tinted icon: the supporting tools, which should not
+  // compete with them for attention.
+  tone?: "solid" | "quiet";
   permissions: string[];
   // Optional license feature code. If set and the feature is not licensed,
   // the card is hidden. Undefined for cards that point at foundational
@@ -111,6 +116,11 @@ export const DashboardPage: React.FC = () => {
   //
   // They share the engine's licence feature and its view permission, because
   // that is what actually gates them on the server.
+  //
+  // COLOUR CARRIES THE FUNNEL. Leads, Accounts, Contacts and Deals walk one
+  // teal-to-indigo ramp in funnel order, so the sequence is information and
+  // not decoration. Tasks is the single warm card on the page, in the theme's
+  // warning hue, because a task is the one thing here that is due.
   const crmObjectCards: NavigationCard[] = [
     {
       title: t("crm.leads.title", "Leads"),
@@ -121,7 +131,7 @@ export const DashboardPage: React.FC = () => {
       ),
       href: "/platform/crm_lead",
       icon: UserPlus,
-      gradient: "from-[#5997F8] to-[#2968CC]",
+      gradient: "from-[#0E7C8A] to-[#0A5A66]",
       shadowColor: "shadow-blue-500/20",
       permissions: [PERMISSIONS.EO_VIEW],
       licenseFeature: "platform_engine",
@@ -135,7 +145,7 @@ export const DashboardPage: React.FC = () => {
       ),
       href: "/platform/crm_account",
       icon: Building2,
-      gradient: "from-[#5C39EF] to-[#3B22A2]",
+      gradient: "from-[#13708F] to-[#0C5069]",
       shadowColor: "shadow-indigo-500/20",
       permissions: [PERMISSIONS.EO_VIEW],
       licenseFeature: "platform_engine",
@@ -149,7 +159,7 @@ export const DashboardPage: React.FC = () => {
       ),
       href: "/platform/crm_contact",
       icon: Users,
-      gradient: "from-[#DC68B2] to-[#B13283]",
+      gradient: "from-[#1C5F9E] to-[#143F74]",
       shadowColor: "shadow-pink-500/20",
       permissions: [PERMISSIONS.EO_VIEW],
       licenseFeature: "platform_engine",
@@ -163,7 +173,7 @@ export const DashboardPage: React.FC = () => {
       ),
       href: "/platform/crm_deal",
       icon: Handshake,
-      gradient: "from-[#73C54F] to-[#469822]",
+      gradient: "from-[#2A4BAE] to-[#1D3280]",
       shadowColor: "shadow-emerald-500/20",
       permissions: [PERMISSIONS.EO_VIEW],
       licenseFeature: "platform_engine",
@@ -177,7 +187,7 @@ export const DashboardPage: React.FC = () => {
       ),
       href: "/platform/crm_task",
       icon: CheckSquare,
-      gradient: "from-[#EF9D39] to-[#C17B26]",
+      gradient: "from-[#D9800F] to-[#A35E07]",
       shadowColor: "shadow-amber-600/20",
       permissions: [PERMISSIONS.EO_VIEW],
       licenseFeature: "platform_engine",
@@ -193,6 +203,7 @@ export const DashboardPage: React.FC = () => {
       href: "/call-centre",
       icon: PhoneCallIcon,
       gradient: "from-[#EF5C39] to-[#9D3A22]",
+      tone: "quiet",
       shadowColor: "shadow-orange-500/20",
       permissions: [PERMISSIONS.DASHBOARD_CALL_CENTRE],
       licenseFeature: "call_centre",
@@ -204,6 +215,7 @@ export const DashboardPage: React.FC = () => {
       href: "/reports",
       icon: FileBarChart,
       gradient: "from-[#5ABEAA] to-[#25A78E]",
+      tone: "quiet",
       shadowColor: "shadow-teal-500/20",
       permissions: [PERMISSIONS.REPORTS_VIEW],
       licenseFeature: "reports",
@@ -218,6 +230,7 @@ export const DashboardPage: React.FC = () => {
       href: "/workflows",
       icon: GitBranch,
       gradient: "from-[#0EA5E9] to-[#0369A1]",
+      tone: "quiet",
       shadowColor: "shadow-sky-500/20",
       permissions: [PERMISSIONS.DASHBOARD_WORKFLOWS],
       licenseFeature: "workflows",
@@ -232,6 +245,7 @@ export const DashboardPage: React.FC = () => {
       href: "/admin",
       icon: Settings,
       gradient: "from-[#7C3AED] to-[#A855F7]",
+      tone: "quiet",
       shadowColor: "shadow-violet-500/20",
       permissions: [PERMISSIONS.DASHBOARD_ADMIN],
     },
@@ -317,51 +331,100 @@ export const DashboardPage: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* Internal navigation cards */}
           {visibleCards.map((card) => {
+            const solid = card.tone !== "quiet";
             return (
               <Link
                 key={card.title}
                 to={card.href}
                 className={`
                   group relative overflow-hidden rounded-2xl p-5
-                  bg-linear-to-b ${card.gradient}
-                  shadow-lg
-                  hover:shadow-xl hover:scale-[1.02]
+                  ${
+                    solid
+                      ? `bg-linear-to-b ${card.gradient} shadow-lg hover:shadow-xl`
+                      : "bg-[hsl(var(--card))] border border-[hsl(var(--border))] hover:border-[hsl(var(--primary))]/40 hover:shadow-md"
+                  }
+                  hover:scale-[1.02]
                   transition-all duration-300 ease-out
                   min-h-[160px] flex flex-col justify-between
                 `}
               >
                 {/* Background decoration */}
-                <div className="absolute -top-4 -end-4 w-24 h-24 opacity-10">
+                <div
+                  className={`absolute -top-4 -end-4 w-24 h-24 ${
+                    solid
+                      ? "opacity-10"
+                      : "opacity-[0.06] text-[hsl(var(--foreground))]"
+                  }`}
+                >
                   <card.icon className="w-full h-full" strokeWidth={0.5} />
                 </div>
 
                 {/* Content */}
                 <div className="relative z-10">
-                  <div className="p-2.5 bg-white/20 backdrop-blur-sm rounded-xl w-fit mb-3">
-                    <card.icon className="w-6 h-6 text-white" />
+                  <div
+                    className={`p-2.5 rounded-xl w-fit mb-3 ${
+                      solid
+                        ? "bg-white/20 backdrop-blur-sm"
+                        : "bg-[hsl(var(--primary))]/10"
+                    }`}
+                  >
+                    <card.icon
+                      className={`w-6 h-6 ${solid ? "text-white" : "text-[hsl(var(--primary))]"}`}
+                    />
                   </div>
-                  <h2 className="text-lg font-bold text-white leading-tight">
+                  <h2
+                    className={`text-lg font-bold leading-tight ${
+                      solid ? "text-white" : "text-[hsl(var(--foreground))]"
+                    }`}
+                  >
                     {card.title}
                   </h2>
-                  <p className="text-white/90 text-xs font-medium mt-0.5">
+                  <p
+                    className={`text-xs font-medium mt-0.5 ${
+                      solid
+                        ? "text-white/90"
+                        : "text-[hsl(var(--muted-foreground))]"
+                    }`}
+                  >
                     {card.subtitle}
                   </p>
                 </div>
 
                 {/* Arrow indicator */}
                 <div className="relative z-10 flex items-center justify-between mt-3">
-                  <p className="text-white/90 text-xs hidden sm:block">
+                  <p
+                    className={`text-xs hidden sm:block ${
+                      solid
+                        ? "text-white/90"
+                        : "text-[hsl(var(--muted-foreground))]"
+                    }`}
+                  >
                     {card.description}
                   </p>
-                  <div className="p-1.5 bg-white/10 rounded-lg group-hover:bg-white/20 group-hover:rtl:-translate-x-1 group-hover:ltr:translate-x-1 transition-all ms-auto">
-                    <ArrowRight className="w-4 h-4 text-white rtl:-rotate-180" />
+                  <div
+                    className={`p-1.5 rounded-lg group-hover:rtl:-translate-x-1 group-hover:ltr:translate-x-1 transition-all ms-auto ${
+                      solid
+                        ? "bg-white/10 group-hover:bg-white/20"
+                        : "bg-[hsl(var(--muted))] group-hover:bg-[hsl(var(--primary))]/10"
+                    }`}
+                  >
+                    <ArrowRight
+                      className={`w-4 h-4 rtl:-rotate-180 ${
+                        solid
+                          ? "text-white"
+                          : "text-[hsl(var(--muted-foreground))] group-hover:text-[hsl(var(--primary))]"
+                      }`}
+                    />
                   </div>
                 </div>
 
-                {/* Hover shine effect */}
-                <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-                  <div className="absolute inset-0 bg-linear-to-r from-transparent via-white/10 to-transparent -skew-x-12 translate-x-[-200%] group-hover:translate-x-[200%] transition-transform duration-1000" />
-                </div>
+                {/* Hover shine — only on the solid cards; a sheen across a
+                    plain card surface reads as a rendering fault. */}
+                {solid && (
+                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                    <div className="absolute inset-0 bg-linear-to-r from-transparent via-white/10 to-transparent -skew-x-12 translate-x-[-200%] group-hover:translate-x-[200%] transition-transform duration-1000" />
+                  </div>
+                )}
               </Link>
             );
           })}
