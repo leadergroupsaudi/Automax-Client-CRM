@@ -1,14 +1,20 @@
-import { useMemo } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { AlertCircle, Loader2, MoveRight } from "lucide-react";
 import { reportApi } from "@/api/admin";
 import {
+  useEoEffectiveFields,
   useEoRecords,
   useEoRecordTypes,
+  useEoTransitions,
   useEoWorkflowStates,
 } from "@/hooks/useEoRecords";
+import { usePermissions } from "@/hooks/usePermissions";
+import { platformTransitionBlock } from "@/lib/platformBlocking";
+import { PlatformTransitionModal } from "@/components/platform/PlatformTransitionModal";
 import { cn } from "@/lib/utils";
 import type {
   PlatformRecord,
@@ -24,6 +30,16 @@ import type {
  * cards are a page, and a page sums to the wrong number while looking like the
  * right one. The cards are the newest records in each stage, and a column says
  * so when it is holding more than it is showing.
+ *
+ * MOVING A CARD IS A WORKFLOW STEP, NOT A FIELD EDIT. A stage belongs to the
+ * workflow engine: which steps lead out of it, who may run them, what each
+ * one requires, what it closes. So a drop does not write the stage — it finds
+ * the step that leads to the stage the card was dropped on, and opens it in
+ * the same modal the record page uses. Most steps in a real CRM workflow ask
+ * for something (a close reason, an amount, an approval note): a drop that
+ * posted silently would be refused by the server for seven of the nine steps
+ * this deployment's opportunity workflow declares, and the refusal would
+ * arrive as a toast about fields the board never showed.
  */
 
 // The board totals the first of these the type actually has. A pipeline is
@@ -38,6 +54,16 @@ const VALUE_FIELDS = [
 // How many cards a column shows. The count above it is the real one.
 const CARDS_PER_COLUMN = 50;
 
+// The drag carries the record id under a type of our own, so a drop can tell
+// a card from anything else the browser lets a user drag onto the page.
+const CARD_DRAG_TYPE = "application/x-platform-record-id";
+
+// How near the edge of the board a drag has to come before it scrolls, and by
+// how much. Native drag-and-drop scrolls nothing by itself, and a pipeline is
+// wider than a laptop screen: without this the far stages cannot be reached.
+const SCROLL_EDGE_PX = 96;
+const SCROLL_STEP_PX = 24;
+
 interface Column {
   id: string;
   name: string;
@@ -47,16 +73,30 @@ interface Column {
   records: PlatformRecord[];
 }
 
+interface Dragged {
+  id: string;
+  stateId: string;
+}
+
 function formatValue(value: number, locale: string) {
   return new Intl.NumberFormat(locale === "ar" ? "ar-SA" : "en-US", {
     maximumFractionDigits: 0,
   }).format(value);
 }
 
+function recordName(record: PlatformRecord, isArabic: boolean) {
+  return (
+    (isArabic ? record.subject_ar : record.subject_en) ||
+    record.subject_ar ||
+    record.reference
+  );
+}
+
 export default function PlatformPipelinePage() {
   const { typeKey = "" } = useParams<{ typeKey: string }>();
   const { t, i18n } = useTranslation();
   const isArabic = i18n.language === "ar";
+  const { canEoRecordType } = usePermissions();
 
   const { data: typesResponse, isLoading: typesLoading } = useEoRecordTypes();
   const recordType: PlatformRecordType | undefined = useMemo(
@@ -79,6 +119,47 @@ export default function PlatformPipelinePage() {
     },
     { enabled: !!recordType },
   );
+
+  // POST /platform-records/:id/transition asks for platform:transition AND
+  // the type's update code. A card nobody may move is not draggable: a drag
+  // that can only ever end in a refusal is worse than no drag at all.
+  const canMove = canEoRecordType(typeKey, "transition");
+
+  const [dragged, setDragged] = useState<Dragged | null>(null);
+  const [over, setOver] = useState<string | null>(null);
+  const [move, setMove] = useState<{
+    id: string;
+    name: string;
+    transitionId: string | null;
+  } | null>(null);
+  const boardRef = useRef<HTMLDivElement>(null);
+  // A drag ends in a click on some browsers, and the card is a link. Without
+  // this the record page opens the moment a card is dropped.
+  const draggedRecently = useRef(false);
+
+  // ONE transitions query, for whichever card is in hand or in the modal —
+  // not one per card, which would be a hook inside a loop and a request per
+  // row. It is fetched on pick-up, so the legal stages can be shown before
+  // the user lets go.
+  const activeId = dragged?.id ?? move?.id ?? "";
+  const transitionsQuery = useEoTransitions(activeId);
+  const transitions = useMemo(
+    () => transitionsQuery.data?.data ?? [],
+    [transitionsQuery.data],
+  );
+  // The server offers a blocked step WITH its reason, so the record page can
+  // explain it. A board cannot explain anything mid-drag, so a stage only a
+  // blocked step reaches is not shown as a target.
+  const runnable = useMemo(
+    () => transitions.filter((tr) => platformTransitionBlock(tr) === null),
+    [transitions],
+  );
+  const reachable = useMemo(
+    () => new Set(runnable.map((tr) => tr.to_state_id).filter(Boolean)),
+    [runnable],
+  );
+
+  const { fields } = useEoEffectiveFields(recordType?.id);
 
   // Which value field this type actually carries, decided from the records
   // rather than guessed: the aggregate refuses a sum over a field the type
@@ -143,6 +224,14 @@ export default function PlatformPipelinePage() {
     }));
   }, [totals, records, statesResponse, isArabic]);
 
+  // Dragging needs the workflow's states. On the fallback board above, a
+  // column's id is whatever the aggregate grouped by — a stage NAME when the
+  // report could not resolve the id — and a drop handler reading that as a
+  // state id would aim at nothing. That board is also missing every empty
+  // stage, so half the places to drop a card are not on it.
+  const columnsAreStates = (statesResponse?.data ?? []).length > 0;
+  const dragEnabled = canMove && columnsAreStates;
+
   const grandTotal = useMemo(
     () => columns.reduce((sum, column) => sum + (column.value ?? 0), 0),
     [columns],
@@ -150,6 +239,83 @@ export default function PlatformPipelinePage() {
   const grandCount = useMemo(
     () => columns.reduce((sum, column) => sum + column.count, 0),
     [columns],
+  );
+
+  /** Scrolls the board when a drag comes near either edge. */
+  const autoScroll = useCallback((clientX: number) => {
+    const board = boardRef.current;
+    if (!board) return;
+    const box = board.getBoundingClientRect();
+    // scrollLeft moves the content the same way in both directions in the
+    // engines this app supports; what RTL flips is which edge is the start,
+    // and "towards the edge the pointer is near" needs neither.
+    if (clientX < box.left + SCROLL_EDGE_PX) {
+      board.scrollLeft -= SCROLL_STEP_PX;
+    } else if (clientX > box.right - SCROLL_EDGE_PX) {
+      board.scrollLeft += SCROLL_STEP_PX;
+    }
+  }, []);
+
+  const openMove = useCallback(
+    (record: PlatformRecord, transitionId: string | null) => {
+      setMove({
+        id: record.id,
+        name: `${record.reference} — ${recordName(record, isArabic)}`,
+        transitionId,
+      });
+    },
+    [isArabic],
+  );
+
+  const handleDrop = useCallback(
+    (column: Column) => {
+      const card = dragged;
+      setOver(null);
+      setDragged(null);
+      if (!card) return;
+      // Dropped where it already was. Nothing was asked for, so nothing is
+      // said: no workflow has a step from a stage to itself, so the lookup
+      // below would otherwise answer a harmless gesture with a complaint.
+      if (column.id === card.stateId) return;
+
+      const record = (records?.data ?? []).find((r) => r.id === card.id);
+      if (!record) return;
+
+      if (transitionsQuery.isLoading) {
+        toast.message(
+          t("platform.pipeline.stepsLoading", {
+            defaultValue:
+              "Still reading which steps are available. Try that again.",
+          }),
+        );
+        return;
+      }
+      if (transitionsQuery.isError) {
+        toast.error(
+          t("platform.pipeline.stepsFailed", {
+            defaultValue:
+              "The steps available from this stage could not be read.",
+          }),
+        );
+        return;
+      }
+
+      const matches = runnable.filter((tr) => tr.to_state_id === column.id);
+      if (matches.length === 0) {
+        toast.error(
+          t("platform.pipeline.noStep", {
+            stage: column.name,
+            defaultValue: "No step leads from here to {{stage}}.",
+          }),
+        );
+        return;
+      }
+      // Two steps can lead to the same stage — an approval and a short cut,
+      // say. The board must not choose between them on the user's behalf, so
+      // the modal opens on its own list with none chosen.
+      openMove(record, matches.length === 1 ? matches[0].id : null);
+    },
+    [dragged, records, runnable, transitionsQuery, openMove, t],
   );
 
   if (typesLoading) {
@@ -190,10 +356,18 @@ export default function PlatformPipelinePage() {
               count: grandCount,
               defaultValue: "{{count}} records across every stage",
             })}
+            {dragEnabled && (
+              <>
+                {" · "}
+                {t("platform.pipeline.dragHint", {
+                  defaultValue: "Drag a card onto a stage to move it",
+                })}
+              </>
+            )}
           </p>
         </div>
         {metricField && (
-          <div className="text-right">
+          <div className="text-end">
             <p className="text-xs uppercase tracking-wide text-[hsl(var(--muted-foreground))]">
               {t("platform.pipeline.total", { defaultValue: "Total" })}
             </p>
@@ -219,86 +393,185 @@ export default function PlatformPipelinePage() {
           <Loader2 className="w-6 h-6 animate-spin text-[hsl(var(--muted-foreground))]" />
         </div>
       ) : (
-        <div className="flex gap-4 overflow-x-auto pb-4">
-          {columns.map((column) => (
-            <section
-              key={column.id}
-              className="flex w-72 shrink-0 flex-col rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.35)]"
-            >
-              <header className="border-b border-[hsl(var(--border))] p-3">
-                <div className="flex items-center gap-2">
-                  <span
-                    className="h-2.5 w-2.5 shrink-0 rounded-full"
-                    style={{
-                      backgroundColor: column.color || "hsl(var(--primary))",
-                    }}
-                  />
-                  <h2 className="flex-1 truncate text-sm font-semibold text-[hsl(var(--foreground))]">
-                    {column.name}
-                  </h2>
-                  <span className="rounded-full bg-[hsl(var(--background))] px-2 py-0.5 text-xs font-medium text-[hsl(var(--muted-foreground))]">
-                    {column.count}
-                  </span>
-                </div>
-                {column.value != null && (
-                  <p className="mt-1 text-lg font-semibold text-[hsl(var(--primary))]">
-                    {formatValue(column.value, i18n.language)}
-                  </p>
+        <div ref={boardRef} className="flex gap-4 overflow-x-auto pb-4">
+          {columns.map((column) => {
+            const isSource = dragged?.stateId === column.id;
+            // Marked as a target only once the steps are known. While they
+            // are on the wire no stage claims to be one, and none claims not
+            // to be: the board does not guess at the workflow.
+            const isTarget =
+              !!dragged &&
+              !isSource &&
+              transitionsQuery.isSuccess &&
+              reachable.has(column.id);
+            return (
+              <section
+                key={column.id}
+                onDragOver={(e) => {
+                  if (!dragged) return;
+                  e.preventDefault();
+                  e.dataTransfer.dropEffect = isSource ? "none" : "move";
+                  autoScroll(e.clientX);
+                  setOver(column.id);
+                }}
+                onDragLeave={() =>
+                  setOver((cur) => (cur === column.id ? null : cur))
+                }
+                onDrop={(e) => {
+                  e.preventDefault();
+                  handleDrop(column);
+                }}
+                className={cn(
+                  "flex w-72 shrink-0 flex-col rounded-xl border bg-[hsl(var(--muted)/0.35)] transition-colors",
+                  over === column.id && !isSource
+                    ? "border-[hsl(var(--primary))] bg-[hsl(var(--primary)/0.06)]"
+                    : "border-[hsl(var(--border))]",
+                  isTarget &&
+                    over !== column.id &&
+                    "border-dashed border-[hsl(var(--primary)/0.5)]",
                 )}
-              </header>
-
-              <div className="flex flex-col gap-2 p-2">
-                {column.records.slice(0, CARDS_PER_COLUMN).map((record) => (
-                  <Link
-                    key={record.id}
-                    to={`/platform/${typeKey}/${record.id}`}
-                    className={cn(
-                      "rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-3",
-                      "transition-colors hover:border-[hsl(var(--primary)/0.6)]",
-                    )}
-                  >
-                    <p className="truncate text-sm font-medium text-[hsl(var(--foreground))]">
-                      {(isArabic ? record.subject_ar : record.subject_en) ||
-                        record.subject_ar ||
-                        record.reference}
+              >
+                <header className="border-b border-[hsl(var(--border))] p-3">
+                  <div className="flex items-center gap-2">
+                    <span
+                      className="h-2.5 w-2.5 shrink-0 rounded-full"
+                      style={{
+                        backgroundColor: column.color || "hsl(var(--primary))",
+                      }}
+                    />
+                    <h2 className="flex-1 truncate text-sm font-semibold text-[hsl(var(--foreground))]">
+                      {column.name}
+                    </h2>
+                    <span className="rounded-full bg-[hsl(var(--background))] px-2 py-0.5 text-xs font-medium text-[hsl(var(--muted-foreground))]">
+                      {column.count}
+                    </span>
+                  </div>
+                  {column.value != null && (
+                    <p className="mt-1 text-lg font-semibold text-[hsl(var(--primary))]">
+                      {formatValue(column.value, i18n.language)}
                     </p>
-                    <p className="mt-1 text-xs text-[hsl(var(--muted-foreground))]">
-                      {record.reference}
-                    </p>
-                    {metricField && record.values?.[metricField] != null && (
-                      <p className="mt-1 text-sm font-semibold text-[hsl(var(--primary))]">
-                        {formatValue(
-                          Number(record.values[metricField]),
-                          i18n.language,
-                        )}
-                      </p>
-                    )}
-                  </Link>
-                ))}
+                  )}
+                </header>
 
-                {column.count === 0 && (
-                  <p className="p-3 text-center text-xs text-[hsl(var(--muted-foreground))]">
-                    {t("platform.pipeline.empty", {
-                      defaultValue: "Nothing here",
-                    })}
-                  </p>
-                )}
+                {/* A minimum height, so an empty stage is somewhere a card
+                    can actually be dropped rather than a two-line sliver. */}
+                <ul className="flex min-h-24 flex-col gap-2 p-2">
+                  {column.records.slice(0, CARDS_PER_COLUMN).map((record) => (
+                    <li
+                      key={record.id}
+                      draggable={dragEnabled}
+                      onDragStart={(e) => {
+                        if (!dragEnabled) return;
+                        draggedRecently.current = true;
+                        e.dataTransfer.setData(CARD_DRAG_TYPE, record.id);
+                        e.dataTransfer.setData("text/plain", record.reference);
+                        e.dataTransfer.effectAllowed = "move";
+                        setDragged({
+                          id: record.id,
+                          stateId: record.state_id ?? "",
+                        });
+                      }}
+                      onDragEnd={() => {
+                        setDragged(null);
+                        setOver(null);
+                        window.setTimeout(() => {
+                          draggedRecently.current = false;
+                        }, 0);
+                      }}
+                      className={cn(
+                        "rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--card))]",
+                        "transition-colors hover:border-[hsl(var(--primary)/0.6)]",
+                        dragEnabled && "cursor-grab active:cursor-grabbing",
+                        dragged?.id === record.id && "opacity-50",
+                      )}
+                    >
+                      <Link
+                        to={`/platform/${typeKey}/${record.id}`}
+                        // The anchor's own drag would carry a URL rather than
+                        // the card, and would fight the row's.
+                        draggable={false}
+                        onClick={(e) => {
+                          if (draggedRecently.current) e.preventDefault();
+                        }}
+                        className="block p-3"
+                      >
+                        <p className="truncate text-sm font-medium text-[hsl(var(--foreground))]">
+                          {recordName(record, isArabic)}
+                        </p>
+                        <p className="mt-1 text-xs text-[hsl(var(--muted-foreground))]">
+                          {record.reference}
+                        </p>
+                        {metricField &&
+                          record.values?.[metricField] != null && (
+                            <p className="mt-1 text-sm font-semibold text-[hsl(var(--primary))]">
+                              {formatValue(
+                                Number(record.values[metricField]),
+                                i18n.language,
+                              )}
+                            </p>
+                          )}
+                      </Link>
+                      {/* The same move for anyone not using a mouse — and for
+                          touch, which fires no drag events at all. */}
+                      {dragEnabled && (
+                        <button
+                          type="button"
+                          onClick={() => openMove(record, null)}
+                          className={cn(
+                            "flex w-full items-center gap-1.5 border-t border-[hsl(var(--border))] px-3 py-1.5",
+                            "text-xs text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--primary))]",
+                          )}
+                        >
+                          <MoveRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
+                          {t("platform.pipeline.move", {
+                            defaultValue: "Move",
+                          })}
+                        </button>
+                      )}
+                    </li>
+                  ))}
 
-                {/* The count above is the stage's; these cards are a page of
-                    it. Say so rather than letting the column look complete. */}
-                {column.count > column.records.length && (
-                  <p className="p-2 text-center text-xs text-[hsl(var(--muted-foreground))]">
-                    {t("platform.pipeline.showing", {
-                      shown: Math.min(column.records.length, CARDS_PER_COLUMN),
-                      total: column.count,
-                      defaultValue: "Showing {{shown}} of {{total}}",
-                    })}
-                  </p>
-                )}
-              </div>
-            </section>
-          ))}
+                  {column.count === 0 && column.records.length === 0 && (
+                    <li className="p-3 text-center text-xs text-[hsl(var(--muted-foreground))]">
+                      {t("platform.pipeline.empty", {
+                        defaultValue: "Nothing here",
+                      })}
+                    </li>
+                  )}
+
+                  {/* The count above is the stage's; these cards are a page of
+                      it. Say so rather than letting the column look complete. */}
+                  {column.count > column.records.length && (
+                    <li className="p-2 text-center text-xs text-[hsl(var(--muted-foreground))]">
+                      {t("platform.pipeline.showing", {
+                        shown: Math.min(
+                          column.records.length,
+                          CARDS_PER_COLUMN,
+                        ),
+                        total: column.count,
+                        defaultValue: "Showing {{shown}} of {{total}}",
+                      })}
+                    </li>
+                  )}
+                </ul>
+              </section>
+            );
+          })}
         </div>
+      )}
+
+      {move && (
+        <PlatformTransitionModal
+          recordId={move.id}
+          recordName={move.name}
+          transitions={transitions}
+          transitionsQuery={transitionsQuery}
+          fields={fields}
+          editPath={`/platform/${typeKey}/${move.id}/edit`}
+          initialTransitionId={move.transitionId}
+          isOpen
+          onClose={() => setMove(null)}
+        />
       )}
     </div>
   );

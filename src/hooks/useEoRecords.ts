@@ -463,6 +463,12 @@ export function useExecuteEoTransition() {
       });
       // The hierarchy and tracker tabs show the states of this record too.
       queryClient.invalidateQueries({ queryKey: platformTrackerKeys.all });
+      // Stage totals are a REPORT, counted server-side over every record, and
+      // nothing above touches them: the pipeline board would move the card
+      // and leave every column header on its old count. The prefix, not the
+      // board's exact key — that key carries the metric field the board
+      // picked at runtime, which a mutation cannot reproduce.
+      queryClient.invalidateQueries({ queryKey: ["reports", "aggregate"] });
     },
     // NO onError toast. A transition refusal is usually
     // `{success:false, errors:{field_key: message}}` with no message beside

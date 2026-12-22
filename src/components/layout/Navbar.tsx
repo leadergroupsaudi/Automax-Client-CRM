@@ -145,9 +145,9 @@ export const Navbar: React.FC = () => {
   return (
     <nav className="bg-white dark:bg-sidebar border-b border-gray-100 dark:border-white/5 sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-16">
+        <div className="flex justify-between h-16 gap-2">
           {/* Logo & Navigation */}
-          <div className="flex items-center">
+          <div className="flex min-w-0 items-center">
             {/* Logo */}
             {/* The fox mark, not the wordmark. At h-8 the wordmark is ~174px
                 wide, and with six object labels — longer still in Arabic —
@@ -162,14 +162,16 @@ export const Navbar: React.FC = () => {
             </Link>
 
             {/* Desktop Navigation */}
-            <div className="hidden md:flex items-center space-x-1">
+            <div className="hidden min-w-0 md:flex items-center space-x-1 overflow-hidden">
               {isAuthenticated &&
                 navLinks.map((link) => (
                   <Link
                     key={link.href}
                     to={link.href}
+                    title={link.label}
+                    aria-label={link.label}
                     className={`
-                    flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all
+                    flex shrink-0 items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition-all
                     ${
                       isActive(link.href)
                         ? "bg-primary/10 text-primary"
@@ -177,19 +179,19 @@ export const Navbar: React.FC = () => {
                     }
                   `}
                   >
-                    <link.icon className="w-4 h-4" />
-                    {link.label}
+                    <link.icon className="w-4 h-4 shrink-0" />
+                    <span>{link.label}</span>
                   </Link>
                 ))}
             </div>
           </div>
 
           {/* Right Side */}
-          <div className="flex items-center gap-2 sm:gap-4">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-4">
             {isAuthenticated ? (
               <>
                 {/* Search (Desktop) - Commented out for now
-                <button className="hidden lg:flex items-center gap-2 px-4 py-2 bg-gray-50 hover:bg-gray-100 rounded-xl text-sm text-gray-500 transition-colors w-64 focus:outline-none focus:ring-0">
+                <button className="hidden xl:flex items-center gap-2 px-4 py-2 bg-gray-50 hover:bg-gray-100 rounded-xl text-sm text-gray-500 transition-colors w-64 focus:outline-none focus:ring-0">
                   <Search className="w-4 h-4" />
                   <span>{t('nav.searchPlaceholder')}</span>
                   <kbd className="ml-auto bg-white px-2 py-0.5 rounded text-xs text-gray-400 border border-gray-200">
@@ -272,7 +274,13 @@ export const Navbar: React.FC = () => {
                         </span>
                       </div>
                     )}
-                    <div className="hidden sm:block text-left">
+                    {/* Six destinations and a row of controls do not fit a
+                        1280px container: the nav used to run under the
+                        language and bell icons. The signed-in name is what
+                        stands down, because the avatar beside it and the menu
+                        under it both already say who you are — a destination
+                        label says something nothing else does. */}
+                    <div className="hidden 2xl:block text-left">
                       <p className="text-sm font-medium group-hover:text-gray-900 leading-tight">
                         {user?.first_name || user?.username}
                       </p>

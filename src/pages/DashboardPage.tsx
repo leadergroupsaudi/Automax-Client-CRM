@@ -15,6 +15,7 @@ import {
   Settings,
   UserPlus,
   GitBranch,
+  KanbanSquare,
   FileBarChart,
   ArrowRight,
   Sparkles,
@@ -197,6 +198,25 @@ export const DashboardPage: React.FC = () => {
 
   const navigationCards: NavigationCard[] = [
     ...crmObjectCards,
+    {
+      // A VIEW, not a sixth object — which is why it sits here rather than in
+      // the array above, and why it is quiet: the board shows the deals the
+      // Opportunities card already owns, arranged by stage. The orange stays
+      // spent once, on that card.
+      title: t("crm.pipelineBoard.title", "Pipeline"),
+      subtitle: t("crm.pipelineBoard.subtitle", "Deals by stage"),
+      description: t(
+        "crm.pipelineBoard.description",
+        "Every open deal on one board, with the value sitting in each stage",
+      ),
+      href: "/platform/crm_opportunity/pipeline",
+      icon: KanbanSquare,
+      gradient: "from-[#16294A] to-[#0B1E3C]",
+      tone: "quiet",
+      shadowColor: "shadow-slate-500/20",
+      permissions: [PERMISSIONS.EO_VIEW],
+      licenseFeature: "platform_engine",
+    },
     {
       title: t("dashboard.callCentreManagement"),
       subtitle: t("dashboard.callCentre"),

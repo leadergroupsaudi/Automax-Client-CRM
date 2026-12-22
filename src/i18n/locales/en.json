@@ -7248,7 +7248,12 @@
       "empty": "Nothing here",
       "showing": "Showing {{shown}} of {{total}}",
       "unknownType": "There is no record type called {{typeKey}}.",
-      "totalsFailed": "Stage totals could not be loaded, so the columns show only the records on this page."
+      "totalsFailed": "Stage totals could not be loaded, so the columns show only the records on this page.",
+      "dragHint": "Drag a card onto a stage to move it",
+      "move": "Move",
+      "stepsLoading": "Still reading which steps are available. Try that again.",
+      "stepsFailed": "The steps available from this stage could not be read.",
+      "noStep": "No step leads from here to {{stage}}."
     }
   },
   "crm": {
@@ -7287,6 +7292,11 @@
     },
     "pipeline": {
       "title": "Pipeline"
+    },
+    "pipelineBoard": {
+      "title": "Pipeline",
+      "subtitle": "Deals by stage",
+      "description": "Every open deal on one board, with the value sitting in each stage"
     }
   }
 }

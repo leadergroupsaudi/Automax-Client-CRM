@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import type { UseQueryResult } from "@tanstack/react-query";
@@ -56,6 +56,18 @@ interface PlatformTransitionModalProps {
   fields: PlatformFieldDefinition[];
   /** Where to send a user who must supply a value this modal cannot take. */
   editPath?: string;
+  /**
+   * The step to open on, for a caller that already knows which one the user
+   * asked for: a card dropped on a stage names exactly one step, and making
+   * the user pick it again from a list would be asking a question they have
+   * just answered.
+   *
+   * It is a REQUEST, not an instruction. A step that is not among the
+   * runnable ones — because it is blocked, because someone else moved the
+   * record, because the board's list was stale — is ignored and the modal
+   * opens on its own list, where the real steps are.
+   */
+  initialTransitionId?: string | null;
   isOpen: boolean;
   onClose: () => void;
 }
@@ -113,6 +125,7 @@ export const PlatformTransitionModal: React.FC<
   transitionsQuery,
   fields,
   editPath,
+  initialTransitionId,
   isOpen,
   onClose,
 }) => {
@@ -183,6 +196,20 @@ export const PlatformTransitionModal: React.FC<
     () => runnable.find((tr) => tr.id === selectedTransitionId) ?? null,
     [runnable, selectedTransitionId],
   );
+
+  /**
+   * Open on the step the caller asked for, once the steps are known. It runs
+   * on `runnable` rather than on open alone because the list usually arrives
+   * after the modal does, and it never overrides a choice already made — the
+   * user may have picked another step while this one was still on the wire.
+   */
+  useEffect(() => {
+    if (!isOpen || !initialTransitionId || selectedTransitionId) return;
+    if (!runnable.some((tr) => tr.id === initialTransitionId)) return;
+    setSelectedTransitionId(initialTransitionId);
+    setValues({});
+    setFiles([]);
+  }, [isOpen, initialTransitionId, selectedTransitionId, runnable]);
 
   const fieldByKey = useMemo(
     () => new Map(fields.map((f) => [f.key, f])),

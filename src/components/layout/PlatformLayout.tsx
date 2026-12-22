@@ -15,6 +15,7 @@ import {
   Languages,
   Layers,
   LineChart,
+  KanbanSquare,
 } from "lucide-react";
 import { useAuthStore } from "../../stores/authStore";
 import { authApi } from "../../api/auth";
@@ -197,6 +198,17 @@ export const PlatformLayout: React.FC = () => {
             "/platform/executive-tracker",
             t("platform.nav.executiveTracker", "Follow-ups"),
             LineChart,
+            true,
+          )}
+          {/* The board belongs with the other VIEWS, not with the registers
+              below: it answers "where is the work" over one record type, the
+              way "My assigned" answers it over one person. Without an entry
+              here the only way back to it from inside the platform was the
+              dashboard or a typed URL. */}
+          {navItem(
+            "/platform/crm_opportunity/pipeline",
+            t("crm.pipeline.title", "Pipeline"),
+            KanbanSquare,
             true,
           )}
         </div>
