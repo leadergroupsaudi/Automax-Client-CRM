@@ -166,13 +166,13 @@ export const DashboardPage: React.FC = () => {
       licenseFeature: "platform_engine",
     },
     {
-      title: t("crm.deals.title", "Deals"),
-      subtitle: t("crm.deals.subtitle", "Pipeline"),
+      title: t("crm.opportunities.title", "Opportunities"),
+      subtitle: t("crm.opportunities.subtitle", "Pipeline"),
       description: t(
-        "crm.deals.description",
-        "Open business by stage, value and close date",
+        "crm.opportunities.description",
+        "Open business by stage, value and expected close",
       ),
-      href: "/platform/crm_deal",
+      href: "/platform/crm_opportunity",
       icon: Handshake,
       gradient: "from-[#ED411D] to-[#C42E10]",
       shadowColor: "shadow-emerald-500/20",

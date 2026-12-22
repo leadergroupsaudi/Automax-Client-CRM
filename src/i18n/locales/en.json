@@ -7257,10 +7257,10 @@
       "subtitle": "People",
       "description": "The people at those companies and how to reach them"
     },
-    "deals": {
-      "title": "Deals",
+    "opportunities": {
+      "title": "Opportunities",
       "subtitle": "Pipeline",
-      "description": "Open business by stage, value and close date"
+      "description": "Open business by stage, value and expected close"
     },
     "tasks": {
       "title": "Tasks",

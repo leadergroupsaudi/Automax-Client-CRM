@@ -111,8 +111,8 @@ export const Navbar: React.FC = () => {
       icon: Users,
     },
     {
-      href: "/platform/crm_deal",
-      label: t("crm.deals.title", "Deals"),
+      href: "/platform/crm_opportunity",
+      label: t("crm.opportunities.title", "Opportunities"),
       icon: Handshake,
     },
     {
@@ -132,8 +132,16 @@ export const Navbar: React.FC = () => {
           {/* Logo & Navigation */}
           <div className="flex items-center">
             {/* Logo */}
-            <Link to="/" className="flex items-center gap-2 mr-8">
-              <BrandLogo variant="main" className="h-8 w-auto" />
+            {/* The fox mark, not the wordmark. At h-8 the wordmark is ~174px
+                wide, and with six object labels — longer still in Arabic —
+                that pushes the nav into the icons on a 1440px screen. The
+                square mark costs ~32px and is just as recognisable; the
+                wordmark is the main logo and appears where there is room.
+                shrink-0 because a flex item shrinks by default, which would
+                squash the mark out of its aspect ratio instead of wrapping.
+                me-6 is logical, so the spacing flips under RTL. */}
+            <Link to="/" className="flex shrink-0 items-center gap-2 me-6">
+              <BrandLogo className="h-8 w-auto shrink-0" />
             </Link>
 
             {/* Desktop Navigation */}
