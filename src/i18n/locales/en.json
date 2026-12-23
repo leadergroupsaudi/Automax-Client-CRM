@@ -5805,7 +5805,9 @@
     "fifteenMinutesAgo": "15 min ago",
     "oneHourAgo": "1 hour ago",
     "threeHoursAgo": "3 hours ago",
-    "fiveHoursAgo": "5 hours ago"
+    "fiveHoursAgo": "5 hours ago",
+    "logsNotYours": "The audit trail is not available to you.",
+    "noActivity": "Nothing has happened yet."
   },
   "errorLogs": {
     "title": "Error Log",
@@ -7297,6 +7299,51 @@
       "title": "Pipeline",
       "subtitle": "Deals by stage",
       "description": "Every open deal on one board, with the value sitting in each stage"
+    },
+    "salesDashboard": {
+      "title": "Sales dashboard",
+      "subtitle": "Every figure counted in the database, over the opportunities you can see.",
+      "noAccess": "This dashboard reads the opportunity register, which is not available to you.",
+      "showChart": "Show the chart",
+      "showTable": "Show the figures",
+      "panelFailed": "These figures could not be read.",
+      "group": "Group",
+      "other": "Other",
+      "notSet": "{{count}} not filled in",
+      "deals": "Deals",
+      "weighted": "Weighted value",
+      "weightedSub": "Weighted value",
+      "openPipeline": "Open pipeline",
+      "openCount": "{{count}} open opportunities",
+      "weightedForecast": "Weighted forecast",
+      "weightedHint": "Open deals at their stage probability",
+      "winRate": "Win rate",
+      "closedCount": "of {{count}} closed",
+      "noneClosed": "Nothing closed yet",
+      "byStage": "Weighted pipeline by stage",
+      "byStageSub": "Open stages, in the order the workflow runs them",
+      "emptyStage": "No open opportunity carries a value yet.",
+      "byOwner": "Pipeline by owner",
+      "emptyOwner": "No opportunity has an owner and a value yet.",
+      "byTerritory": "Pipeline by territory",
+      "emptyTerritory": "No opportunity names a territory yet.",
+      "bySource": "Where opportunities come from",
+      "bySourceSub": "Share of open and closed deals",
+      "emptySource": "No opportunity records a source yet.",
+      "byForecast": "Forecast category",
+      "byForecastSub": "Weighted value, in the order the scale runs",
+      "emptyForecast": "No opportunity carries a forecast category yet.",
+      "reasons": "Why deals close",
+      "reasonsSub": "Counted on the deals that have closed",
+      "emptyReasons": "Nothing has been won or lost yet, so there is no reason to show.",
+      "whyWon": "Why we won",
+      "noWins": "No deal has been won yet.",
+      "whyLost": "Why we lost",
+      "noLosses": "No deal has been lost yet."
+    },
+    "salesDashboardCard": {
+      "subtitle": "Pipeline in figures",
+      "description": "What the pipeline is worth, who is carrying it, and why deals close"
     }
   }
 }

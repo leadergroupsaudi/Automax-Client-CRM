@@ -19,7 +19,13 @@ import {
   GitBranch,
 } from "lucide-react";
 import { useAuthStore } from "../../stores/authStore";
-import { userApi, roleApi, departmentApi, workflowApi } from "../../api/admin";
+import {
+  userApi,
+  roleApi,
+  departmentApi,
+  workflowApi,
+  actionLogApi,
+} from "../../api/admin";
 import { useEoRecordTypes, useEoRecords } from "../../hooks/useEoRecords";
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
@@ -107,7 +113,7 @@ const StatCard: React.FC<StatCardProps> = ({
 };
 
 export const AdminDashboard: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user } = useAuthStore();
   const { hasPermission, isSuperAdmin } = usePermissions();
 
@@ -257,127 +263,73 @@ export const AdminDashboard: React.FC = () => {
     },
   ];
 
-  const recentActivity = [
-    {
-      action: t("adminDashboard.newUserRegistered"),
-      target: "john.doe@example.com",
-      time: t("adminDashboard.twoMinutesAgo"),
-      type: "user",
-    },
-    {
-      action: t("adminDashboard.rolePermissionsUpdated"),
-      target: t("adminDashboard.contentManager"),
-      time: t("adminDashboard.fifteenMinutesAgo"),
-      type: "role",
-    },
-    {
-      action: t("adminDashboard.departmentCreated"),
-      target: t("adminDashboard.engineering"),
-      time: t("adminDashboard.oneHourAgo"),
-      type: "department",
-    },
-    {
-      action: t("adminDashboard.userDeactivated"),
-      target: "jane.smith@example.com",
-      time: t("adminDashboard.threeHoursAgo"),
-      type: "user",
-    },
-    {
-      action: t("adminDashboard.newLocationAdded"),
-      target: t("adminDashboard.sanFranciscoOffice"),
-      time: t("adminDashboard.fiveHoursAgo"),
-      type: "location",
-    },
-  ];
+  /**
+   * The five most recent entries of the real audit trail.
+   *
+   * What stood here was a hard-coded list — "New user registered,
+   * john.doe@example.com, 2 min ago" and four more like it — rendered on
+   * every deployment whatever had actually happened. An administrator cannot
+   * tell an invented audit line from a real one by looking at it, which makes
+   * a fabricated one worse than an empty panel.
+   *
+   * Asked only of a caller who may read the log; everyone else gets no panel
+   * rather than a refusal.
+   */
+  const canViewLogs = hasPermission(PERMISSIONS.ACTION_LOGS_VIEW);
+  const { data: logs, isLoading: logsLoading } = useQuery({
+    queryKey: ["admin", "action-logs", "dashboard-recent"],
+    queryFn: () => actionLogApi.list({ page: 1, limit: 5, sort: "desc" }),
+    enabled: canViewLogs,
+    staleTime: 30 * 1000,
+  });
+  const recentActivity = logs?.data ?? [];
 
-  const getActivityIcon = (type: string) => {
-    switch (type) {
-      case "user":
+  /**
+   * WHEN it happened, not how long ago.
+   *
+   * "2 hours ago" reads from a clock the render cannot consult without
+   * becoming impure, and it is the weaker answer anyway: an audit line is
+   * evidence, and evidence carries a timestamp. Short date and time in the
+   * reader's own locale.
+   */
+  const when = (iso: string) => {
+    const at = new Date(iso);
+    if (Number.isNaN(at.getTime())) return "";
+    return new Intl.DateTimeFormat(i18n.language, {
+      dateStyle: "short",
+      timeStyle: "short",
+    }).format(at);
+  };
+
+  const getActivityIcon = (module: string) => {
+    switch (module) {
+      case "users":
         return <Users className="w-4 h-4" />;
-      case "role":
+      case "roles":
         return <Shield className="w-4 h-4" />;
-      case "department":
+      case "departments":
         return <Building2 className="w-4 h-4" />;
-      case "location":
+      case "locations":
         return <MapPin className="w-4 h-4" />;
       default:
         return <Activity className="w-4 h-4" />;
     }
   };
 
-  const getActivityColor = (type: string) => {
-    switch (type) {
-      case "user":
+  const getActivityColor = (module: string) => {
+    switch (module) {
+      case "users":
         return "bg-blue-100 text-blue-600";
-      case "role":
+      case "roles":
         return "bg-emerald-100 text-emerald-600";
-      case "department":
+      case "departments":
         return "bg-purple-100 text-purple-600";
-      case "location":
+      case "locations":
         return "bg-rose-100 text-rose-600";
       default:
         return "bg-slate-100 text-slate-600";
     }
   };
-
-  const systemServices = [
-    {
-      name: t("adminDashboard.database"),
-      status: t("adminDashboard.connected"),
-      latency: "12ms",
-      color: "emerald",
-    },
-    {
-      name: t("adminDashboard.storage"),
-      status: t("adminDashboard.storageFree"),
-      latency: "8ms",
-      color: "emerald",
-    },
-    {
-      name: t("adminDashboard.cache"),
-      status: t("adminDashboard.redisActive"),
-      latency: "3ms",
-      color: "emerald",
-    },
-    {
-      name: t("adminDashboard.apiServer"),
-      status: t("adminDashboard.operational"),
-      latency: "45ms",
-      color: "emerald",
-    },
-    //   {
-    //     name: "Database",
-    //     name_ar: "قاعدة البيانات",
-    //     status: "Connected",
-    //     status_ar: "متصل",
-    //     latency: "12ms",
-    //     color: "emerald",
-    //   },
-    //   {
-    //     name: "Storage",
-    //     name_ar: "التخزين",
-    //     status: "2.4TB free",
-    //     status_ar: "2.4 تيرابايت متاحة",
-    //     latency: "8ms",
-    //     color: "emerald",
-    //   },
-    //   {
-    //     name: "Cache",
-    //     name_ar: "ذاكرة التخزين المؤقت",
-    //     status: "Redis active",
-    //     status_ar: "Redis نشط",
-    //     latency: "3ms",
-    //     color: "emerald",
-    //   },
-    //   {
-    //     name: "API Server",
-    //     name_ar: "خادم API",
-    //     status: "Operational",
-    //     status_ar: "قيد التشغيل",
-    //     latency: "45ms",
-    //     color: "emerald",
-    //   },
-  ];
 
   return (
     <div className="space-y-8">
@@ -403,15 +355,6 @@ export const AdminDashboard: React.FC = () => {
             <p className="text-slate-300 text-lg max-w-xl">
               {t("dashboard.whatToWorkOn")}
             </p>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 px-4 py-2 bg-emerald-500/20 border border-emerald-500/30 rounded-xl backdrop-blur-sm">
-              <div className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse" />
-              <span className="text-sm font-medium text-emerald-300">
-                {t("dashboard.allSystemsOperational")}
-              </span>
-            </div>
           </div>
         </div>
       </div>
@@ -508,75 +451,51 @@ export const AdminDashboard: React.FC = () => {
             </div>
 
             <div className="space-y-3">
-              {recentActivity.map((activity, index) => (
-                <div
-                  key={index}
-                  className="flex items-center gap-4 p-3 rounded-xl hover:bg-slate-50 transition-colors group"
-                >
+              {!canViewLogs ? (
+                <p className="text-sm text-slate-500">
+                  {t(
+                    "adminDashboard.logsNotYours",
+                    "The audit trail is not available to you.",
+                  )}
+                </p>
+              ) : logsLoading ? (
+                <p className="text-sm text-slate-500">
+                  {t("common.loading", "Loading…")}
+                </p>
+              ) : recentActivity.length === 0 ? (
+                <p className="text-sm text-slate-500">
+                  {t("adminDashboard.noActivity", "Nothing has happened yet.")}
+                </p>
+              ) : (
+                recentActivity.map((activity) => (
                   <div
-                    className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${getActivityColor(activity.type)}`}
+                    key={activity.id}
+                    className="flex items-center gap-4 p-3 rounded-xl hover:bg-slate-50 transition-colors group"
                   >
-                    {getActivityIcon(activity.type)}
+                    <div
+                      className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${getActivityColor(activity.module)}`}
+                    >
+                      {getActivityIcon(activity.module)}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-slate-700 group-hover:text-slate-900 transition-colors">
+                        {activity.description || activity.action}
+                      </p>
+                      <p className="text-sm text-slate-500 truncate">
+                        {activity.user?.username ||
+                          activity.user?.email ||
+                          activity.module}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1.5 text-xs text-slate-400 flex-shrink-0">
+                      <Clock className="w-3.5 h-3.5" />
+                      {when(activity.created_at)}
+                    </div>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-slate-700 group-hover:text-slate-900 transition-colors">
-                      {activity.action}
-                    </p>
-                    <p className="text-sm text-slate-500 truncate">
-                      {activity.target}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-1.5 text-xs text-slate-400 flex-shrink-0">
-                    <Clock className="w-3.5 h-3.5" />
-                    {activity.time}
-                  </div>
-                </div>
-              ))}
+                ))
+              )}
             </div>
           </div>
-        </div>
-      </div>
-
-      {/* System Health */}
-      <div className="bg-card rounded-2xl border border-slate-200/60 p-6">
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h3 className="text-lg font-bold ">{t("admin.systemSettings")}</h3>
-            <p className="text-sm text-slate-500">
-              {t("dashboard.allSystemsOperational")}
-            </p>
-          </div>
-          <span className=" relative inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium bg-emerald-500/10 text-emerald-700 border border-emerald-500/20 backdrop-blur-md dark:bg-emerald-400/10 dark:text-emerald-300 dark:border-emerald-400/20">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 animate-ping" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-            </span>
-            {t("profile.active")}
-          </span>
-        </div>
-
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {systemServices.map((service) => (
-            <div
-              key={service.name}
-              className=" relative overflow-hidden p-4 rounded-2xl  bg-white/70 dark:bg-white/5 backdrop-blur-xl  dark:border border-slate-200/60 dark:border-white/10 shadow-sm hover:shadow-lg transition-all duration-300  hover:-translate-y-0.5"
-            >
-              <div className="flex items-center gap-2 mb-2">
-                <div
-                  className={`w-2.5 h-2.5 bg-${service.color}-500 rounded-full`}
-                />
-                <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-                  {service.name}
-                </span>
-              </div>
-              <p className="text-lg font-bold text-slate-900 dark:text-white">
-                {service.status}
-              </p>
-              <p className="text-xs text-slate-400 dark:text-slate-400 mt-1">
-                {t("adminDashboard.latency") + "   " + service.latency}
-              </p>
-            </div>
-          ))}
         </div>
       </div>
     </div>

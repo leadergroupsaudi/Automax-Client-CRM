@@ -405,6 +405,9 @@ const PlatformRecordCreatePage = lazy(() =>
 const PlatformPipelinePage = lazy(
   () => import("./pages/platform/PlatformPipelinePage"),
 );
+const PlatformSalesDashboardPage = lazy(
+  () => import("./pages/platform/PlatformSalesDashboardPage"),
+);
 const PlatformRecordEditPage = lazy(() =>
   import("./pages/platform/PlatformRecordEditPage").then((m) => ({
     default: m.PlatformRecordEditPage,
@@ -1800,6 +1803,14 @@ function App() {
                         <Route
                           path="/platform/executive-tracker"
                           element={<PlatformExecutiveTrackerPage />}
+                        />
+                        {/* A literal path, and before :typeKey, or the
+                            register would answer for a type that does not
+                            exist. The board reads opportunity fields by key,
+                            so it is not one view per type. */}
+                        <Route
+                          path="/platform/sales-dashboard"
+                          element={<PlatformSalesDashboardPage />}
                         />
                         <Route
                           path="/platform/:typeKey"

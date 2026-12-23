@@ -16,6 +16,7 @@ import {
   Layers,
   LineChart,
   KanbanSquare,
+  ChartColumnBig,
 } from "lucide-react";
 import { useAuthStore } from "../../stores/authStore";
 import { authApi } from "../../api/auth";
@@ -228,6 +229,13 @@ export const PlatformLayout: React.FC = () => {
               `/platform/${PIPELINE_TYPE_KEY}/pipeline`,
               t("crm.pipeline.title", "Pipeline"),
               KanbanSquare,
+              true,
+            )}
+          {canSeePipeline &&
+            navItem(
+              "/platform/sales-dashboard",
+              t("crm.salesDashboard.title", "Sales dashboard"),
+              ChartColumnBig,
               true,
             )}
         </div>
