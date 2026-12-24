@@ -85,9 +85,19 @@ export function platformLinkTypeRequestFrom(
 
 /** One way a record may take a new child: the link type, and the type it creates. */
 export interface PlatformChildLinkOption {
+  /**
+   * The link type a NEW child is filed under. Where several link types reach
+   * the same child type, this is the most specific of them.
+   */
   linkType: PlatformLinkType;
   /** The child record type this link type creates. Never "any". */
   childTypeId: string;
+  /**
+   * True when ANY link type reaching this child type blocks the parent's
+   * closure — not only the one chosen above. Merging the group must not
+   * quietly drop that warning.
+   */
+  blocksParentClosure: boolean;
 }
 
 /**
@@ -107,19 +117,47 @@ export interface PlatformChildLinkOption {
  * source list with several ids is skipped for the same reason; nothing in the
  * pilot has one, and guessing which of them the user meant is not this
  * function's call to make.
+ *
+ * ONE ENTRY PER CHILD TYPE. Several link types can reach the same child: a
+ * Call log hangs off a Lead through `crm_call_on`, which accepts any of four
+ * parents, and again through `crm_f_call_log_lead`, the Call log's own `lead`
+ * field. Both list the same records — children are read by child TYPE — so
+ * two entries are the same tab twice, under the same name. They are merged.
  */
 export function platformChildLinkOptions(
   linkTypes: PlatformLinkType[] | undefined,
   parentTypeId: string | undefined,
 ): PlatformChildLinkOption[] {
   if (!linkTypes || !parentTypeId) return [];
-  const out: PlatformChildLinkOption[] = [];
+  // How narrowly a link type names its parent. A link that takes this parent
+  // and nothing else files a new child into that parent's own field; one that
+  // takes any of several parents files it under none in particular. Fewer
+  // accepted parents wins, and an "any" target is the loosest there is.
+  const breadth = (lt: PlatformLinkType): number => {
+    const target = platformLinkEndpoints(lt.target_type_ids);
+    return target.any ? Number.MAX_SAFE_INTEGER : target.ids.length;
+  };
+  // Insertion order is the tab order, so a merged entry keeps the position
+  // its first link type had.
+  const byChildType = new Map<string, PlatformChildLinkOption>();
   for (const lt of linkTypes) {
     const target = platformLinkEndpoints(lt.target_type_ids);
     if (!target.any && !target.ids.includes(parentTypeId)) continue;
     const source = platformLinkEndpoints(lt.source_type_ids);
     if (source.ids.length !== 1) continue;
-    out.push({ linkType: lt, childTypeId: source.ids[0] });
+    const childTypeId = source.ids[0];
+    const blocks = !!lt.blocks_parent_closure;
+    const held = byChildType.get(childTypeId);
+    if (!held) {
+      byChildType.set(childTypeId, {
+        linkType: lt,
+        childTypeId,
+        blocksParentClosure: blocks,
+      });
+      continue;
+    }
+    held.blocksParentClosure = held.blocksParentClosure || blocks;
+    if (breadth(lt) < breadth(held.linkType)) held.linkType = lt;
   }
-  return out;
+  return [...byChildType.values()];
 }

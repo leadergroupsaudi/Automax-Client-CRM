@@ -577,6 +577,7 @@ export const PlatformRecordDetailPage: React.FC = () => {
             recordId={record.id}
             childType={activeChild.childType}
             linkType={activeChild.linkType}
+            blocksParentClosure={activeChild.blocksParentClosure}
             canCreate={
               canEoRecordType(activeChild.childType.key, "create") && !archived
             }

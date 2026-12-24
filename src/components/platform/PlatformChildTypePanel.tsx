@@ -27,7 +27,14 @@ import type {
 interface PlatformChildTypePanelProps {
   recordId: string;
   childType: PlatformRecordType;
+  /** The link type a new child is filed under. */
   linkType: PlatformLinkType;
+  /**
+   * Whether a child of this type blocks the parent's closure. It is passed
+   * in rather than read off `linkType` because several link types can reach
+   * one child type, and only one of them is carried here.
+   */
+  blocksParentClosure?: boolean;
   canCreate: boolean;
   canTransition?: boolean;
   typeById: Map<string, PlatformRecordType>;
@@ -43,6 +50,7 @@ export const PlatformChildTypePanel: React.FC<PlatformChildTypePanelProps> = ({
   recordId,
   childType,
   linkType,
+  blocksParentClosure = false,
   canCreate,
   canTransition = false,
   typeById,
@@ -88,7 +96,7 @@ export const PlatformChildTypePanel: React.FC<PlatformChildTypePanelProps> = ({
     >
       {canCreate && (
         <div className="flex items-center justify-end gap-3 mb-4">
-          {linkType.blocks_parent_closure && (
+          {blocksParentClosure && (
             <span className="text-xs text-amber-700 dark:text-amber-400">
               {t(
                 "platform.detail.addChild.blocks",
