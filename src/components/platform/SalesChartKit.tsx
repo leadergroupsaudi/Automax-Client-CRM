@@ -227,7 +227,7 @@ export const RankedBars: React.FC<{
   );
   return (
     <ul className="space-y-1.5">
-      {slices.map((slice) => (
+      {slices.map((slice, i) => (
         <li
           key={slice.key}
           // The whole ROW is the hit target, not the painted bar: a 20px
@@ -252,8 +252,14 @@ export const RankedBars: React.FC<{
           </span>
           {/* Hover and keyboard focus say the same thing — and neither is
               the only way to read it: the value is on the row already, and
-              the table view carries both without pointing at anything. */}
-          <span className="pointer-events-none absolute bottom-full z-20 mb-1 hidden rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--card))] px-3 py-2 shadow-lg group-hover:block group-focus-within:block ltr:left-28 rtl:right-28">
+              the table view carries both without pointing at anything.
+              The readout sits above its row, except on the top row, where
+              above is the card's own title. */}
+          <span
+            className={`pointer-events-none absolute z-20 hidden rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--card))] px-3 py-2 shadow-lg group-hover:block group-focus-within:block ltr:left-28 rtl:right-28 ${
+              i === 0 ? "top-full mt-1" : "bottom-full mb-1"
+            }`}
+          >
             <span className="block text-sm font-semibold text-[hsl(var(--foreground))]">
               {format(slice.value)}
             </span>
