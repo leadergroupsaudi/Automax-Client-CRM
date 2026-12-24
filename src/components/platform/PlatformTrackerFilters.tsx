@@ -259,19 +259,28 @@ export const PlatformTrackerFilters: React.FC<PlatformTrackerFiltersProps> = ({
           />
         </div>
 
-        {/* Body */}
-        <div>
-          <span className={labelClass}>
-            {t("platform.tracker.filters.body", "Body")}
-          </span>
-          <MultiTreeSelect
-            data={departmentTree}
-            selectedIds={filters.body_id ?? []}
-            onSelectionChange={(ids) => setArray("body_id", ids)}
-            placeholder={t("platform.tracker.filters.allBodies", "All bodies")}
-            maxTags={1}
-          />
-        </div>
+        {/*
+          Body — only where the deployment HAS bodies. A CRM has none, so this
+          was a control whose list was empty and whose only possible effect was
+          to narrow the page to nothing.
+        */}
+        {departmentTree.length > 0 && (
+          <div>
+            <span className={labelClass}>
+              {t("platform.tracker.filters.body", "Body")}
+            </span>
+            <MultiTreeSelect
+              data={departmentTree}
+              selectedIds={filters.body_id ?? []}
+              onSelectionChange={(ids) => setArray("body_id", ids)}
+              placeholder={t(
+                "platform.tracker.filters.allBodies",
+                "All bodies",
+              )}
+              maxTags={1}
+            />
+          </div>
+        )}
 
         {/* Responsible */}
         <div>

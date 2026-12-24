@@ -18,9 +18,12 @@ const STATUS_STYLES: Record<PlatformTrackerStatus, string> = {
   done: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300",
 };
 
-const formatDate = (iso?: string | null) =>
+// The APP's language, not the browser's: a reader who switched the interface
+// to Arabic was still shown "Dec 24, 2026" because `undefined` here means
+// "whatever the operating system is set to".
+const formatDate = (iso: string | null | undefined, language: string) =>
   iso
-    ? new Date(iso).toLocaleDateString(undefined, {
+    ? new Date(iso).toLocaleDateString(language === "ar" ? "ar-SA" : "en-US", {
         year: "numeric",
         month: "short",
         day: "numeric",
@@ -55,8 +58,28 @@ export const PlatformExecutionTracker: React.FC<Props> = ({
   emptyMessage,
   hideOrigin = false,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const localize = useLocalizedField();
+
+  /*
+   * TWO COLUMNS THAT EARN THEIR PLACE OR DO NOT APPEAR.
+   *
+   * "Body" names the organizational unit a commitment sits under. A CRM has
+   * none, so on every row it rendered an em dash — a sixth of the table's
+   * width spent saying nothing, on the page a salesperson opens first.
+   *
+   * "Record" names what the item hangs off. In the office it is a different
+   * record (a task under an assignment under a directive); for an activity
+   * filed against nothing it is the item itself, so the column repeated the
+   * reference already in column one.
+   *
+   * Both are decided from the rows rather than by a flag, so a deployment
+   * that does use bodies keeps the column without configuring anything.
+   */
+  const showBody = rows.some((row) => !!row.body);
+  const showOrigin =
+    !hideOrigin &&
+    rows.some((row) => !!row.comes_from && row.comes_from.record_id !== row.id);
 
   if (isLoading) {
     return (
@@ -104,9 +127,11 @@ export const PlatformExecutionTracker: React.FC<Props> = ({
               <th className="text-left font-semibold px-4 py-3">
                 {t("platform.tracker.col.subject", "Subject")}
               </th>
-              <th className="text-left font-semibold px-4 py-3">
-                {t("platform.tracker.col.body", "Body")}
-              </th>
+              {showBody && (
+                <th className="text-left font-semibold px-4 py-3">
+                  {t("platform.tracker.col.body", "Body")}
+                </th>
+              )}
               <th className="text-left font-semibold px-4 py-3">
                 {t("platform.tracker.col.responsible", "Responsible")}
               </th>
@@ -116,7 +141,7 @@ export const PlatformExecutionTracker: React.FC<Props> = ({
               <th className="text-left font-semibold px-4 py-3">
                 {t("platform.tracker.col.status", "Status")}
               </th>
-              {!hideOrigin && (
+              {showOrigin && (
                 <th className="text-left font-semibold px-4 py-3">
                   {t("platform.tracker.col.comesFrom", "Record")}
                 </th>
@@ -181,14 +206,16 @@ export const PlatformExecutionTracker: React.FC<Props> = ({
                     </div>
                     <div className="text-xs text-slate-400">{stateName}</div>
                   </td>
-                  <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
-                    {bodyName}
-                  </td>
+                  {showBody && (
+                    <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
+                      {bodyName}
+                    </td>
+                  )}
                   <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
                     {row.responsible?.name || "—"}
                   </td>
                   <td className="px-4 py-3 text-slate-600 dark:text-slate-300 whitespace-nowrap">
-                    {formatDate(row.due_date)}
+                    {formatDate(row.due_date, i18n.language)}
                   </td>
                   <td className="px-4 py-3">
                     <span
@@ -200,7 +227,7 @@ export const PlatformExecutionTracker: React.FC<Props> = ({
                       )}
                     </span>
                   </td>
-                  {!hideOrigin && (
+                  {showOrigin && (
                     <td className="px-4 py-3 text-slate-600 dark:text-slate-300 whitespace-nowrap">
                       {row.comes_from ? (
                         <Link
