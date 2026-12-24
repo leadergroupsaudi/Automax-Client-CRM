@@ -14,6 +14,9 @@ import {
   useEoMyAssigned,
   useEoStateMap,
   useEoEffectiveFields,
+  useEoUserDirectory,
+  useEoWorkflowStates,
+  useEoMyAssignedDropsBodyFilters,
 } from "../../hooks/useEoRecords";
 import { usePermissions } from "../../hooks/usePermissions";
 import { useLocalizedField } from "../../hooks/useLocalizedField";
@@ -172,6 +175,24 @@ export const PlatformRecordsPage: React.FC = () => {
 
   // Extra columns, only on a single-type register where every row shares a shape.
   const { fields: routeTypeFields } = useEoEffectiveFields(routeType?.id);
+
+  /*
+   * What the filter bar needs to offer the three filters it cannot invent:
+   * the directory for the owner list, and the route type's own workflow for
+   * the stage list. Both degrade to nothing rather than to an error — the
+   * states endpoint wants `workflows:view`, which EO itself does not imply,
+   * and a register whose reader lacks it still filters by everything else.
+   */
+  const directory = useEoUserDirectory();
+  const { data: routeStates } = useEoWorkflowStates(
+    routeType?.workflow_id ?? null,
+  );
+
+  // Said in the bar when my-assigned had to drop a body-only filter. The hook
+  // is CALLED unconditionally — `isMyAssigned && useHook()` would short-circuit
+  // the call away and change the hook order between renders.
+  const dropsBodyFilters = useEoMyAssignedDropsBodyFilters(effectiveFilters);
+  const bodyFiltersDropped = isMyAssigned && dropsBodyFilters;
   const extraColumns = useMemo(
     () => (routeType ? registerColumnFields(routeTypeFields, 2) : []),
     [routeType, routeTypeFields],
@@ -338,7 +359,26 @@ export const PlatformRecordsPage: React.FC = () => {
         onChange={setFilters}
         recordTypes={viewableTypes}
         showTypeFilter={!routeType}
+        users={directory.data?.data}
+        states={routeStates?.data}
+        fields={routeTypeFields}
       />
+
+      {/*
+        my-assigned pins its assignee in the ROUTE, which is a GET and cannot
+        carry a due range or a field filter. The hook falls back to the pinned
+        route rather than widening the question, so the filter is not applied
+        — and an unapplied filter that stays lit in the bar is worse than one
+        that says so.
+      */}
+      {bodyFiltersDropped && (
+        <p className="text-xs text-amber-600 dark:text-amber-400">
+          {t(
+            "platform.filters.notAppliedHere",
+            "Date and field filters need a signed-in identity and are not applied on this view.",
+          )}
+        </p>
+      )}
 
       {/* Table card */}
       <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 overflow-hidden">

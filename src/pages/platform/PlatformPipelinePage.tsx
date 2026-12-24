@@ -10,14 +10,18 @@ import {
   useEoRecords,
   useEoRecordTypes,
   useEoTransitions,
+  useEoUserDirectory,
   useEoWorkflowStates,
 } from "@/hooks/useEoRecords";
 import { usePermissions } from "@/hooks/usePermissions";
 import { platformTransitionBlock } from "@/lib/platformBlocking";
+import { platformAggregateFilters } from "@/lib/platformFilterQuery";
+import { PlatformRecordFilters } from "@/components/platform/PlatformRecordFilters";
 import { PlatformTransitionModal } from "@/components/platform/PlatformTransitionModal";
 import { cn } from "@/lib/utils";
 import type {
   PlatformRecord,
+  PlatformRecordFilter,
   PlatformRecordType,
 } from "@/types/platformRecord";
 
@@ -110,8 +114,21 @@ export default function PlatformPipelinePage() {
   // stage holding something.
   const { data: statesResponse } = useEoWorkflowStates(recordType?.workflow_id);
 
+  /*
+   * THE SAME FILTER NARROWS BOTH HALVES OF THE BOARD. The cards come from the
+   * record list and the column totals from the aggregate, and they are two
+   * different endpoints asked two different ways — so the filter is held once,
+   * here, and translated for each. Narrowing only the cards would leave a
+   * column reading 2.4M above four cards worth 300K.
+   *
+   * No stage filter is offered: the columns ARE the stages, and filtering to
+   * one would reduce the board to a list the register already draws better.
+   */
+  const [filters, setFilters] = useState<PlatformRecordFilter>({});
+
   const { data: records, isLoading: recordsLoading } = useEoRecords(
     {
+      ...filters,
       record_type_id: recordType ? [recordType.id] : [],
       limit: 100,
       sort_by: "updated_at",
@@ -119,6 +136,8 @@ export default function PlatformPipelinePage() {
     },
     { enabled: !!recordType },
   );
+
+  const directory = useEoUserDirectory();
 
   // POST /platform-records/:id/transition asks for platform:transition AND
   // the type's update code. A card nobody may move is not draggable: a drag
@@ -164,28 +183,46 @@ export default function PlatformPipelinePage() {
 
   const { fields } = useEoEffectiveFields(recordType?.id);
 
-  // Which value field this type actually carries, decided from the records
-  // rather than guessed: the aggregate refuses a sum over a field the type
-  // does not have, and a board of bare counts is better than an error.
-  const metricField = useMemo(() => {
-    const rows = records?.data ?? [];
-    return VALUE_FIELDS.find((field) =>
-      rows.some((row) => row.values?.[field] != null),
-    );
-  }, [records]);
+  /*
+   * Which value field this type actually carries. The aggregate refuses a sum
+   * over a field the type does not have, and a board of bare counts is better
+   * than an error — so the question is asked of the type's DECLARED fields.
+   *
+   * It used to be asked of the loaded records instead, by looking for a row
+   * that had the field filled in. That reads the same on an unfiltered board
+   * and wrongly the moment one is filtered: narrowing to an owner whose first
+   * hundred deals happen to carry no amount would silently turn every column
+   * from money into a count, mid-session, with no way to tell why.
+   */
+  const metricField = useMemo(
+    () => VALUE_FIELDS.find((key) => fields.some((f) => f.key === key)),
+    [fields],
+  );
+
+  const aggregateFilters = useMemo(
+    () => platformAggregateFilters(filters),
+    [filters],
+  );
 
   const {
     data: totals,
     isLoading: totalsLoading,
     error: totalsError,
   } = useQuery({
-    queryKey: ["reports", "aggregate", typeKey, metricField ?? "count"],
+    queryKey: [
+      "reports",
+      "aggregate",
+      typeKey,
+      metricField ?? "count",
+      aggregateFilters,
+    ],
     queryFn: () =>
       reportApi.aggregate({
         data_source: typeKey,
         group_by: "state_id",
         metric: metricField ? "sum" : "count",
         metric_field: metricField,
+        filters: aggregateFilters,
       }),
     enabled: !!typeKey && !!recordType,
   });
@@ -380,6 +417,20 @@ export default function PlatformPipelinePage() {
           </div>
         )}
       </div>
+
+      {/*
+        The same filter narrows the cards and the column totals. No stage
+        filter: the columns are the stages. No search box: see showSearch.
+      */}
+      <PlatformRecordFilters
+        filters={filters}
+        onChange={setFilters}
+        recordTypes={[]}
+        showTypeFilter={false}
+        showSearch={false}
+        users={directory.data?.data}
+        fields={fields}
+      />
 
       {totalsError && (
         <div className="flex items-center gap-2 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-3 text-sm text-[hsl(var(--muted-foreground))]">

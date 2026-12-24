@@ -98,7 +98,7 @@ export const EO_ENGINE_OWNED_KEYS = new Set([
  * jsonb. Reads must look here first; writes still send them under `values`.
  * Mirrors services.platformFlattenStored (platform_record_service.go).
  */
-const EO_COLUMN_KEYS = [
+export const EO_COLUMN_KEYS = [
   "reference",
   "subject_ar",
   "subject_en",

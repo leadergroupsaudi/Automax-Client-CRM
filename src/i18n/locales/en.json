@@ -6563,7 +6563,18 @@
       "recordType": "Type",
       "allTypes": "All types",
       "allPriorities": "All priorities",
-      "searchPlaceholder": "Reference or subject…"
+      "searchPlaceholder": "Reference or subject…",
+      "owner": "Owner",
+      "anyOwner": "Anyone",
+      "stage": "Stage",
+      "allStages": "All stages",
+      "dueFrom": "Due from",
+      "dueTo": "Due to",
+      "more": "More filters",
+      "any": "Any",
+      "noFieldFilters": "This register has no list fields to filter by.",
+      "dueRangeInverted": "The due-from date is after the due-to date, so nothing can match. Swap them to see results.",
+      "notAppliedHere": "Date and field filters need a signed-in identity and are not applied on this view."
     },
     "form": {
       "lateBanner": "This item is past its due date. Give the reason for the delay and the corrective action before saving.",

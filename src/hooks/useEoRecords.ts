@@ -19,6 +19,11 @@ import {
   platformErrorMessage,
   resolveEffectiveFields,
 } from "../lib/platformFields";
+import {
+  platformNeedsSearchRoute,
+  platformSearchBody,
+} from "../lib/platformFilterQuery";
+import { useAuthStore } from "../stores/authStore";
 import { platformTrackerKeys } from "./useEoTracker";
 import type {
   PlatformDocumentaStatus,
@@ -250,14 +255,32 @@ interface PlatformListQueryOptions {
   enabled?: boolean;
 }
 
+/**
+ * The register, however it is filtered.
+ *
+ * TWO ROUTES, ONE HOOK. Five of the filter's fields — the two date ranges and
+ * the type-specific `values` — are tagged `query:"-"` on the server and can
+ * only arrive in a request BODY, so a filter that uses any of them goes to
+ * POST /platform-records/search. Both routes run the SAME handler (h.list) and
+ * answer with the same envelope, so the only thing that changes is how the
+ * question travelled. Everything else stays on GET, which caches.
+ *
+ * The route is part of the query key, so switching between them refetches
+ * rather than reading the other route's cached answer.
+ */
 export function useEoRecords(
   filter: PlatformRecordFilter = {},
   options: PlatformListQueryOptions = {},
 ) {
+  const viaSearch = platformNeedsSearchRoute(filter);
   return useQuery({
-    queryKey: platformKeys.list(filter),
-    queryFn: () => platformRecordApi.list(filter),
+    queryKey: [...platformKeys.list(filter), viaSearch ? "search" : "get"],
+    queryFn: () =>
+      viaSearch
+        ? platformRecordApi.search(platformSearchBody(filter))
+        : platformRecordApi.list(filter),
     enabled: options.enabled ?? true,
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -283,15 +306,51 @@ export function useEoRecordSearch(
   });
 }
 
+/**
+ * The register narrowed to the caller's own records.
+ *
+ * GET /platform-records/my-assigned pins the assignee server-side — "the route
+ * is the statement, not a default the caller may widen" — but it is a GET, so
+ * it cannot carry a due range or a field filter. When one of those is asked
+ * for, the question goes to the search route with the caller's OWN id in
+ * `assigned_user_id`, which is the same restriction stated by the client
+ * instead of by the route. It is not a widening: row-level visibility, the
+ * per-type permission filter and the scope fill all run in h.list either way,
+ * and the only id this hook will ever send is the signed-in user's.
+ *
+ * Without their id there is nothing safe to send, so the query stays on the
+ * pinned route and the body-only filters are dropped rather than ignored
+ * silently — `bodyFilterDropped` is how the page can say so.
+ */
 export function useEoMyAssigned(
   filter: PlatformRecordFilter = {},
   options: PlatformListQueryOptions = {},
 ) {
+  const me = useAuthStore((s) => s.user?.id);
+  const wantsSearch = platformNeedsSearchRoute(filter);
+  const viaSearch = wantsSearch && !!me;
   return useQuery({
-    queryKey: platformKeys.myAssigned(filter),
-    queryFn: () => platformRecordApi.myAssigned(filter),
+    queryKey: [
+      ...platformKeys.myAssigned(filter),
+      viaSearch ? `search:${me}` : "get",
+    ],
+    queryFn: () =>
+      viaSearch
+        ? platformRecordApi.search(
+            platformSearchBody({ ...filter, assigned_user_id: [me as string] }),
+          )
+        : platformRecordApi.myAssigned(filter),
     enabled: options.enabled ?? true,
+    placeholderData: keepPreviousData,
   });
+}
+
+/** True when my-assigned had to drop a body-only filter for want of an id. */
+export function useEoMyAssignedDropsBodyFilters(
+  filter: PlatformRecordFilter,
+): boolean {
+  const me = useAuthStore((s) => s.user?.id);
+  return platformNeedsSearchRoute(filter) && !me;
 }
 
 interface PlatformRecordQueryOptions {

@@ -185,6 +185,24 @@ export interface PlatformRecordFilter {
   /** Allow-listed server side: created_at | updated_at | due_date | reference */
   sort_by?: string;
   sort_dir?: "asc" | "desc";
+
+  /*
+   * BODY-ONLY FILTERS. models.PlatformRecordFilter tags these `query:"-"`, so
+   * they reach the server through POST /platform-records/search and NOT
+   * through GET /platform-records. Setting any of them switches the register's
+   * data layer onto the search route — see platformNeedsSearchRoute.
+   */
+
+  /** RFC3339. Compared against the record's own due_date COLUMN. */
+  due_from?: string;
+  due_to?: string;
+  created_from?: string;
+  created_to?: string;
+  /**
+   * Type-specific field filters, as jsonb containment: every key must hold
+   * the given value. Served by idx_platform_records_values_gin.
+   */
+  values?: Record<string, string>;
 }
 
 /**
