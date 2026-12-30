@@ -21,8 +21,18 @@ import {
   Building2,
   MapPin,
   BarChart3,
+  Phone,
+  Megaphone,
+  Swords,
+  UserPlus,
+  Handshake,
+  UsersRound,
+  CheckSquare,
+  Briefcase,
+  Target,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useReportDataSources } from "@/hooks/useReportDataSources";
 import { Button, Modal, ModalBody, ModalHeader } from "@/components/ui";
 import type {
   ReportTemplate,
@@ -166,6 +176,48 @@ const dataSourceInfo: Record<
   },
 };
 
+/**
+ * A record type's configured icon, in lucide's kebab-case spelling, mirroring
+ * the map the data-source selector uses.
+ */
+const recordTypeIcons: Record<string, React.ElementType> = {
+  "building-2": Building2,
+  phone: Phone,
+  megaphone: Megaphone,
+  swords: Swords,
+  users: Users,
+  "user-plus": UserPlus,
+  calendar: Calendar,
+  handshake: Handshake,
+  "users-round": UsersRound,
+  "check-square": CheckSquare,
+  "map-pin": MapPin,
+  briefcase: Briefcase,
+  target: Target,
+};
+
+/**
+ * Badge colours for a source the hardcoded map above does not name. Picked by
+ * hashing the source key, so one register keeps the same colour from render to
+ * render rather than shifting with the order of the list.
+ */
+const FALLBACK_BADGE_COLOURS = [
+  "text-orange-600 bg-orange-100 dark:bg-orange-900/30 dark:text-orange-400",
+  "text-sky-600 bg-sky-100 dark:bg-sky-900/30 dark:text-sky-400",
+  "text-emerald-600 bg-emerald-100 dark:bg-emerald-900/30 dark:text-emerald-400",
+  "text-violet-600 bg-violet-100 dark:bg-violet-900/30 dark:text-violet-400",
+  "text-rose-600 bg-rose-100 dark:bg-rose-900/30 dark:text-rose-400",
+  "text-cyan-600 bg-cyan-100 dark:bg-cyan-900/30 dark:text-cyan-400",
+];
+
+const fallbackBadgeColour = (key: string): string => {
+  let hash = 0;
+  for (let i = 0; i < key.length; i += 1) {
+    hash = (hash * 31 + key.charCodeAt(i)) | 0;
+  }
+  return FALLBACK_BADGE_COLOURS[Math.abs(hash) % FALLBACK_BADGE_COLOURS.length];
+};
+
 export const ReportTemplateCard: React.FC<ReportTemplateCardProps> = ({
   template,
   onEdit,
@@ -213,8 +265,33 @@ export const ReportTemplateCard: React.FC<ReportTemplateCardProps> = ({
     }
   }, [template.id]);
 
-  const sourceInfo = dataSourceInfo[template.data_source];
-  const Icon = iconMap[sourceInfo.icon] || FileBarChart;
+  /*
+   * A report's data source may be a RECORD TYPE, which the hardcoded map above
+   * has never heard of. Indexing it returned undefined, and reading `.icon`
+   * off that threw - taking the whole reports page down with "Something went
+   * wrong" as soon as one report existed on a CRM register. Everything below
+   * resolves with a fallback, so the card renders for any source.
+   */
+  const { byName: catalogueByName } = useReportDataSources();
+  const legacySource = dataSourceInfo[template.data_source] as
+    | { labelKey: string; icon: string; color: string }
+    | undefined;
+  const catalogueSource = catalogueByName[template.data_source];
+
+  const Icon =
+    (legacySource && iconMap[legacySource.icon]) ||
+    (catalogueSource?.icon && recordTypeIcons[catalogueSource.icon]) ||
+    FileBarChart;
+  const sourceColour =
+    legacySource?.color ?? fallbackBadgeColour(template.data_source);
+  // The register's own name, in the reader's language, for a source the
+  // hardcoded map cannot label.
+  const sourceLabel =
+    (legacySource && t(legacySource.labelKey)) ||
+    (i18n.language === "ar" && catalogueSource?.label_ar
+      ? catalogueSource.label_ar
+      : catalogueSource?.label) ||
+    template.data_source;
 
   const getFields = (dataSource: ReportDataSource) => {
     const baseFields = dataSource ? getFieldsForDataSource(dataSource) : [];
@@ -457,7 +534,7 @@ export const ReportTemplateCard: React.FC<ReportTemplateCardProps> = ({
             <div
               className={cn(
                 "p-2.5 rounded-xl shadow-sm transition-transform group-hover:scale-110 duration-300",
-                sourceInfo.color,
+                sourceColour,
               )}
             >
               <Icon className="w-5 h-5" />
@@ -470,7 +547,7 @@ export const ReportTemplateCard: React.FC<ReportTemplateCardProps> = ({
               </h3>
               <div className="flex items-center gap-2 mt-1">
                 <span className="text-[10px] px-1.5 py-0.5 rounded bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] uppercase tracking-wider font-semibold">
-                  {t(sourceInfo.labelKey)}
+                  {sourceLabel}
                 </span>
               </div>
             </div>
@@ -540,9 +617,19 @@ export const ReportTemplateCard: React.FC<ReportTemplateCardProps> = ({
           </div>
         </div>
 
-        {template.description && (
+        {/*
+          The description follows the reader's language, as the title two
+          blocks above already did. It did not, so an Arabic reader saw an
+          Arabic heading over an English sentence on every card - including
+          cards whose Arabic description was sitting in the row unread.
+        */}
+        {(i18n.language === "ar" && template.description_ar
+          ? template.description_ar
+          : template.description) && (
           <p className="text-xs text-[hsl(var(--muted-foreground))] mt-3 line-clamp-2 leading-relaxed">
-            {template.description}
+            {i18n.language === "ar" && template.description_ar
+              ? template.description_ar
+              : template.description}
           </p>
         )}
       </div>
@@ -756,7 +843,7 @@ export const ReportTemplateCard: React.FC<ReportTemplateCardProps> = ({
       >
         <ModalHeader className="px-8 py-5 flex items-center justify-between bg-gradient-to-r from-[hsl(var(--primary)/0.05)] to-transparent">
           <div className="flex items-center gap-4">
-            <div className={cn("p-2.5 rounded-xl shadow-sm", sourceInfo.color)}>
+            <div className={cn("p-2.5 rounded-xl shadow-sm", sourceColour)}>
               <Icon className="w-5 h-5" />
             </div>
             <div>

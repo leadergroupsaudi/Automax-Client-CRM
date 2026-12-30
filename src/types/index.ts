@@ -1912,6 +1912,12 @@ export interface ServerDataSource {
   name: string;
   label: string;
   label_ar?: string;
+  /**
+   * A record type's own icon, in lucide's kebab-case spelling ("user-plus"),
+   * as the type designer set it. Absent on the hand-written sources, whose
+   * icons the client carries itself.
+   */
+  icon?: string;
   fields: ServerDataSourceField[];
 }
 

@@ -26,57 +26,7 @@ import { PERMISSIONS } from "../../constants/permissions";
 import { useAuthStore } from "@/stores/authStore";
 import i18n from "@/i18n";
 import { useConfirm } from "@/components/common/ConfirmProvider";
-
-const dataSourceInfo: Record<
-  ReportDataSource,
-  { labelKey: string; color: string }
-> = {
-  incidents: {
-    labelKey: "reports.dataSources.incidents",
-    color: "text-red-600 bg-red-100 dark:bg-red-900/30 dark:text-red-400",
-  },
-  action_logs: {
-    labelKey: "reports.dataSources.actionLogs",
-    color: "text-blue-600 bg-blue-100 dark:bg-blue-900/30 dark:text-blue-400",
-  },
-  users: {
-    labelKey: "reports.dataSources.users",
-    color:
-      "text-green-600 bg-green-100 dark:bg-green-900/30 dark:text-green-400",
-  },
-  departments: {
-    labelKey: "reports.dataSources.departments",
-    color:
-      "text-purple-600 bg-purple-100 dark:bg-purple-900/30 dark:text-purple-400",
-  },
-  locations: {
-    labelKey: "reports.dataSources.locations",
-    color:
-      "text-amber-600 bg-amber-100 dark:bg-amber-900/30 dark:text-amber-400",
-  },
-  workflows: {
-    labelKey: "reports.dataSources.workflows",
-    color:
-      "text-indigo-600 bg-indigo-100 dark:bg-indigo-900/30 dark:text-indigo-400",
-  },
-  performance_department: {
-    labelKey: "reports.dataSources.performance_department",
-    color: "text-teal-600 bg-teal-100 dark:bg-teal-900/30 dark:text-teal-400",
-  },
-  performance_closure: {
-    labelKey: "reports.dataSources.performance_closure",
-    color: "text-teal-600 bg-teal-100 dark:bg-teal-900/30 dark:text-teal-400",
-  },
-  performance_sla: {
-    labelKey: "reports.dataSources.performance_sla",
-    color: "text-teal-600 bg-teal-100 dark:bg-teal-900/30 dark:text-teal-400",
-  },
-  performance_channel: {
-    labelKey: "reports.dataSources.performance_channel",
-    color: "text-teal-600 bg-teal-100 dark:bg-teal-900/30 dark:text-teal-400",
-  },
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-} as any;
+import { useReportDataSources } from "@/hooks/useReportDataSources";
 
 interface DynamicReportOption {
   value: string;
@@ -92,17 +42,27 @@ export const ReportTemplatesPage: React.FC = () => {
   const { hasPermission, isSuperAdmin } = usePermissions();
   const [searchParams, setSearchParams] = useSearchParams();
   const [filterSource, setFilterSource] = useState<ReportDataSource | "">(
-    () => {
-      const param = searchParams.get("data_source");
-      return param && param in dataSourceInfo
-        ? (param as ReportDataSource)
-        : "";
-    },
+    () => (searchParams.get("data_source") as ReportDataSource) || "",
   );
   const [dynamicOptionsMap, setDynamicOptionsMap] = useState<
     Record<string, DynamicReportOption[]>
   >({});
   const user = useAuthStore((state) => state.user);
+
+  // The deployment's own data sources, named the way the reader's language
+  // names them, for the filter above the grid.
+  const { sources: catalogueSources } = useReportDataSources();
+  const sourceFilterOptions = useMemo(
+    () =>
+      catalogueSources.map((source) => ({
+        value: source.name,
+        label:
+          i18n.language === "ar" && source.label_ar
+            ? source.label_ar
+            : source.label,
+      })),
+    [catalogueSources],
+  );
 
   const canCreateReport =
     isSuperAdmin || hasPermission(PERMISSIONS.REPORTS_CREATE);
@@ -368,9 +328,16 @@ export const ReportTemplatesPage: React.FC = () => {
           className="px-4 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)]"
         >
           <option value="">{t("reports.allDataSources")}</option>
-          {Object.entries(dataSourceInfo).map(([key, info]) => (
-            <option key={key} value={key}>
-              {t(info.labelKey)}
+          {/*
+            The sources this deployment actually has, not the ones this file
+            was written around. The hardcoded list offered Incidents and SLA
+            performance on a CRM - filters that could only ever return nothing
+            - and offered no way to filter to Leads or Opportunities, which
+            are the only reports here.
+          */}
+          {sourceFilterOptions.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
             </option>
           ))}
         </select>

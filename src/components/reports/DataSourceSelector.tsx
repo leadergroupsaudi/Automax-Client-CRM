@@ -10,6 +10,16 @@ import {
   BarChart3,
   Tag,
   Database,
+  Phone,
+  Megaphone,
+  Swords,
+  UserPlus,
+  Calendar,
+  Handshake,
+  UsersRound,
+  CheckSquare,
+  Briefcase,
+  Target,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ReportDataSource } from "../../types";
@@ -31,6 +41,33 @@ const iconMap: Record<string, React.ElementType> = {
   BarChart3,
   Tag,
   Database,
+};
+
+/**
+ * A record type's configured icon, in lucide's own kebab-case spelling, as the
+ * type designer stores it. Named explicitly rather than resolved out of
+ * lucide's full index so that choosing an icon in the designer cannot pull the
+ * entire icon set into this bundle.
+ *
+ * An icon this map does not know falls back to the generic one, which is the
+ * right answer for a type somebody configured with something exotic: a plain
+ * tile beats a missing tile.
+ */
+const recordTypeIcons: Record<string, React.ElementType> = {
+  "building-2": Building2,
+  phone: Phone,
+  megaphone: Megaphone,
+  swords: Swords,
+  users: Users,
+  "user-plus": UserPlus,
+  calendar: Calendar,
+  handshake: Handshake,
+  "users-round": UsersRound,
+  "check-square": CheckSquare,
+  "map-pin": MapPin,
+  briefcase: Briefcase,
+  target: Target,
+  "file-text": FileText,
 };
 
 // The nine tiles below are hand-built: they carry their own icon, their own
@@ -149,18 +186,42 @@ export const DataSourceSelector: React.FC<DataSourceSelectorProps> = ({
   const { t, i18n } = useTranslation();
   const { sources } = useReportDataSources();
 
+  const offered = React.useMemo(
+    () => new Set(sources.map((source) => source.name)),
+    [sources],
+  );
+
+  /*
+   * Only the hand-built tiles the server still offers.
+   *
+   * These nine are written into this file, so without this check they are
+   * drawn whatever the deployment is. A CRM answers the catalogue with its
+   * eleven registers and nothing else, and the builder went on showing
+   * Incidents, Action Logs and SLA performance beside them - tiles that lead
+   * to an empty table and no explanation, because the question they ask is one
+   * this database cannot answer. A tile now has to be backed by a source the
+   * server named.
+   */
+  const builtIn = React.useMemo(
+    () =>
+      dataSources.filter((tile) =>
+        (tileCovers[tile.key] ?? [tile.key]).some((name) => offered.has(name)),
+      ),
+    [offered],
+  );
+
   // Whatever the server offers that no hand-built tile already covers.
   const discovered = React.useMemo(() => {
     const covered = new Set<string>();
-    for (const tile of dataSources) {
+    for (const tile of builtIn) {
       for (const name of tileCovers[tile.key] ?? [tile.key]) covered.add(name);
     }
     return sources.filter((source) => !covered.has(source.name));
-  }, [sources]);
+  }, [sources, builtIn]);
 
   return (
     <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3">
-      {dataSources.map((source) => {
+      {builtIn.map((source) => {
         const Icon = iconMap[source.icon] || AlertCircle;
         const isSelected =
           value === source.key ||
@@ -277,6 +338,10 @@ export const DataSourceSelector: React.FC<DataSourceSelectorProps> = ({
           i18n.language === "ar" && source.label_ar
             ? source.label_ar
             : source.label;
+        // The register's own icon, so the tile for Leads is the one the Leads
+        // register wears rather than a database cylinder standing in for
+        // every record type alike.
+        const Icon = (source.icon && recordTypeIcons[source.icon]) || Database;
         return (
           <button
             key={source.name}
@@ -297,7 +362,7 @@ export const DataSourceSelector: React.FC<DataSourceSelectorProps> = ({
                   : "bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))]",
               )}
             >
-              <Database className="w-5 h-5" />
+              <Icon className="w-5 h-5" />
             </div>
             <div className="text-center w-full min-w-0">
               <p
