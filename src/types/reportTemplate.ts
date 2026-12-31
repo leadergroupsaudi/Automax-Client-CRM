@@ -302,6 +302,13 @@ export interface TemplateOverrides {
 export interface GenerateReportRequest {
   template_id: string;
   data_source: string;
+  /**
+   * The saved report being printed, when there is one. A print layout serves
+   * every record type, so its table names no columns of its own; naming the
+   * report lets the layout print the report's columns, labels and widths.
+   * Omit it and the layout falls back to the data source's own fields.
+   */
+  report_id?: string;
   filters?: ReportFilterConfig[];
   sorting?: ReportSortConfig[];
   format: "pdf" | "xlsx";
